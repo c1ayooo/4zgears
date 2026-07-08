@@ -19,7 +19,7 @@ import (
 
 func TestExampleMainPackagesBuild(t *testing.T) {
 	root := repoRoot(t)
-	out, err := runGo(t, root, time.Minute, "list", "-f", "{{if eq .Name \"main\"}}{{.ImportPath}}{{end}}", "./examples/...")
+	out, err := runGo(t, root, time.Minute, "list", "-f", "{{if eq .Name \"main\"}}{{.ImportPath}}{{end}}", "./...")
 	if err != nil {
 		t.Fatalf("go list examples failed: %v\n%s", err, out)
 	}
@@ -47,17 +47,17 @@ func TestExampleCommandUsageSmoke(t *testing.T) {
 		want    string
 		wantErr bool
 	}{
-		{"fingers", []string{"run", "./examples/engines/fingers"}, "Usage: fingers", true},
-		{"neutron", []string{"run", "./examples/engines/neutron"}, "Usage: neutron", true},
-		{"gogo", []string{"run", "./examples/engines/gogo"}, "Usage: gogo", true},
-		{"spray", []string{"run", "./examples/engines/spray"}, "Usage: spray", true},
-		{"zombie", []string{"run", "./examples/engines/zombie"}, "Usage: zombie", true},
-		{"sniper", []string{"run", "./examples/sniper"}, "Usage: sniper", true},
-		{"host_collision", []string{"run", "./examples/cases/host_collision"}, "Usage: host_collision", true},
-		{"cyberhub_provider", []string{"run", "./examples/cases/cyberhub_provider"}, "Usage: go run", false},
-		{"match_detail_case", []string{"run", "./examples/cases/match_detail"}, "-target", true},
-		{"request_response_case", []string{"run", "./examples/cases/request_response"}, "-target", true},
-		{"spray_crawl_finger_case", []string{"run", "./examples/cases/spray_crawl_finger"}, "-target", true},
+		{"fingers", []string{"run", "./engines/fingers"}, "Usage: fingers", true},
+		{"neutron", []string{"run", "./engines/neutron"}, "Usage: neutron", true},
+		{"gogo", []string{"run", "./engines/gogo"}, "Usage: gogo", true},
+		{"spray", []string{"run", "./engines/spray"}, "Usage: spray", true},
+		{"zombie", []string{"run", "./engines/zombie"}, "Usage: zombie", true},
+		{"sniper", []string{"run", "./sniper"}, "Usage: sniper", true},
+		{"host_collision", []string{"run", "./cases/host_collision"}, "Usage: host_collision", true},
+		{"cyberhub_provider", []string{"run", "./cases/cyberhub_provider"}, "Usage: go run", false},
+		{"match_detail_case", []string{"run", "./cases/match_detail"}, "-target", true},
+		{"request_response_case", []string{"run", "./cases/request_response"}, "-target", true},
+		{"spray_crawl_finger_case", []string{"run", "./cases/spray_crawl_finger"}, "-target", true},
 	}
 
 	for _, tc := range commands {
@@ -83,7 +83,7 @@ func TestExampleCommandUsageSmoke(t *testing.T) {
 
 func TestAssociationExampleInlineSmoke(t *testing.T) {
 	root := repoRoot(t)
-	out, err := runGo(t, root, time.Minute, "run", "./examples/cases/association/main.go")
+	out, err := runGo(t, root, time.Minute, "run", "./cases/association/main.go")
 	if err != nil {
 		t.Fatalf("association example failed: %v\n%s", err, out)
 	}
@@ -101,7 +101,7 @@ func TestAssociationExampleInlineSmoke(t *testing.T) {
 
 func TestAssociationExampleQuerySmoke(t *testing.T) {
 	root := repoRoot(t)
-	out, err := runGo(t, root, time.Minute, "run", "./examples/cases/association/main.go", "-finger", "apache tomcat")
+	out, err := runGo(t, root, time.Minute, "run", "./cases/association/main.go", "-finger", "apache tomcat")
 	if err != nil {
 		t.Fatalf("association query example failed: %v\n%s", err, out)
 	}
@@ -118,7 +118,7 @@ func TestAssociationExampleQuerySmoke(t *testing.T) {
 
 func TestFilterExampleSmoke(t *testing.T) {
 	root := repoRoot(t)
-	out, err := runGo(t, root, time.Minute, "run", "./examples/cases/filter/main.go")
+	out, err := runGo(t, root, time.Minute, "run", "./cases/filter/main.go")
 	if err != nil {
 		t.Fatalf("filter example failed: %v\n%s", err, out)
 	}
@@ -146,7 +146,7 @@ func TestSprayExampleChecksLocalHTTP(t *testing.T) {
 		root,
 		2*time.Minute,
 		"run",
-		"./examples/engines/spray",
+		"./engines/spray",
 		"-u",
 		srv.URL,
 		"-json",

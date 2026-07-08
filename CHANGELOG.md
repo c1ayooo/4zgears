@@ -1,5 +1,93 @@
 # Changelog
 
+## v0.4.0 (2026-07-08)
+
+L1/L2 引擎解耦，types 包统一重构，消除上游类型泄漏。
+
+### Breaking Changes
+
+**types 包重组**
+
+- `types.VulnResult` 重命名为 `types.TemplateResult`，对应方法 `ExecuteResult.VulnResult()` → `ExecuteResult.TemplateResult()`
+- `types.NeutronResult` 已删除。`ExecuteResult.Value()` 现在直接返回 `*types.OperatorResult`，不再需要 `.Result` 二次解引用
+- `ExecuteResult.Result()` 方法已删除，用 `ExecuteResult.Value()` 替代
+- 新增 `ExecuteResult.Events()` 方法获取协议级事件（原先通过 `Result().Events` 访问）
+
+```go
+// 之前
+nr := execResult.Result()           // *NeutronResult
+op := nr.Result                     // *OperatorResult
+events := nr.Events                 // []*ResultEvent
+vr := execResult.VulnResult(target) // *VulnResult
+
+// 现在
+op := execResult.Value()              // *OperatorResult (直接)
+events := execResult.Events()         // []*ResultEvent
+tr := execResult.TemplateResult(target) // *TemplateResult
+```
+
+**Context API 统一为 `WithX`**
+
+- 全部引擎的 Context setter 方法从 `SetX` 统一为 `WithX`（与 fingers 一致）
+- `fingers.Config.SetEnableEngines` → `WithEnableEngines`
+
+```go
+// 之前
+gogo.NewContext().SetThreads(500).SetProxy("socks5://...")
+spray.NewContext().SetTimeout(10).SetMod("path")
+
+// 现在
+gogo.NewContext().WithThreads(500).WithProxy("socks5://...")
+spray.NewContext().WithTimeout(10).WithMod("path")
+```
+
+**ExportFilter 迁移**
+
+- `types.ExportFilter` / `types.NewExportFilter()` → `cyberhub.ExportFilter` / `cyberhub.NewExportFilter()`
+- `types.ReviewStatus*` 常量 → `cyberhub.ReviewStatus*`
+
+**类型清理**
+
+- 移除 `types.ZombieMod*` 常量（与 `zombie.ModeBomb`/`ModePitchFork`/`ModeSniper` 重复）
+- 移除 fingers 内部类型别名：`FingerMapper`、`FingerFavicons`、`FingerContent`、`FingerRegexp`、`FingersMatchEngine`、`FingersLibEngine`
+- 保留扩展点：`FingerSender`、`FingerCallback`
+
+**L2 引擎模块隔离**
+
+- `gogo`、`spray`、`zombie` 各自拥有独立 `go.mod`，通过 `go get github.com/chainreactors/sdk/gogo` 单独引入
+- L2 引擎的 Option 类型从 `types` 包迁移到各自引擎包：
+  - `types.NewDefaultGogoOption()` / `types.CloneGogoOption()` → `gogo.NewDefaultGogoOption()` / `gogo.CloneGogoOption()`
+  - `types.SprayOption` / `types.NewDefaultSprayOption()` / `types.CloneSprayOption()` → `spray` 包内部使用，外部通过 `Context.WithOption()` 配置
+  - `types.NewDefaultZombieOption()` / `types.CloneZombieOption()` → `zombie.NewDefaultOption()` / `zombie.CloneOption()`
+- L2 引擎新增 `init()` 自注册 + `FromClient()` 访问器 + `WithClientConfig()` 配置注入
+
+### New Features
+
+**types 统一暴露**
+
+- `pkg/types` 拆分为语义化子文件：`scan.go`、`finger.go`、`template.go`、`neutron.go`、`proton.go`，核心接口保留在 `types.go`
+- 新增 `types.TemplateEvent` 别名，消除 `VulnResult`（现 `TemplateResult`）对上游 `parsers` 包的直接依赖
+- 新增 `types.ReadRaw` 函数，消费者不再需要直接 import `github.com/chainreactors/utils/httputils`
+
+**Client 注册表**
+
+- 新增 `client.Register()` / `client.Lookup()` 全局引擎工厂注册表
+- L2 引擎通过 `init()` 自注册，`import _ "github.com/chainreactors/sdk/gogo"` 即可使用
+- `client.Engine(name)` 按名称访问扩展引擎，支持延迟初始化
+
+### Bug Fixes
+
+- **CI**: L2 模块（gogo/spray/zombie）测试之前未被 CI 执行，现已补充独立测试步骤
+- **CI**: consumer-build 缺少 L2 模块的 `replace` 指令导致无法构建
+- **go vet**: 修复 gogo/spray 测试中 `context.WithTimeout` 返回的 cancel 函数未调用的警告
+
+### Dependencies
+
+- `fingers` → `3e22b6a528b9`
+- `neutron/operators/full` → `f57d0a560e32`（与 neutron 同步）
+- `proton` → `471f99ea6131`
+- `utils` → `8aa6ca296863`
+
 ## v0.3.3 (2026-06-16)
 
 新增 association 模糊搜索机制，支持对索引内所有实体的子串模糊匹配；修复 CyberHub POC 导出默认状态过滤导致零结果的问题。

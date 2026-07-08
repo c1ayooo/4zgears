@@ -22,7 +22,6 @@ import (
 	"github.com/chainreactors/logs"
 	sdkhttpx "github.com/chainreactors/sdk/pkg/httpx"
 	"github.com/chainreactors/sdk/pkg/types"
-	"github.com/chainreactors/utils/httputils"
 	"gopkg.in/yaml.v3"
 )
 
@@ -122,7 +121,7 @@ func NewEngineWithFingers(fingers FullFingers) (*Engine, error) {
 // ========================================
 
 // Get 获取底层的 fingers.Engine
-func (e *Engine) Get() *types.FingersLibEngine {
+func (e *Engine) Get() *fingersLib.Engine {
 	return e.engine
 }
 
@@ -140,7 +139,7 @@ func (e *Engine) Fingers() types.Fingers {
 }
 
 // GetFingersEngine 获取 FingersEngine（用于 gogo 集成）
-func (e *Engine) GetFingersEngine() (*types.FingersMatchEngine, error) {
+func (e *Engine) GetFingersEngine() (*fingersEngine.FingersEngine, error) {
 	if e.engine == nil {
 		// 返回 nil，允许引擎在未配置时也能使用
 		return nil, nil
@@ -151,7 +150,7 @@ func (e *Engine) GetFingersEngine() (*types.FingersMatchEngine, error) {
 		return nil, nil
 	}
 
-	return impl.(*types.FingersMatchEngine), nil
+	return impl.(*fingersEngine.FingersEngine), nil
 }
 
 // Reload 重新加载指纹
@@ -455,7 +454,7 @@ func (e *Engine) MatchHTTP(resp *http.Response) (types.Frameworks, error) {
 	}
 
 	// 读取响应原始数据
-	data := httputils.ReadRaw(resp)
+	data := types.ReadRaw(resp)
 
 	// 调用底层引擎进行匹配
 	return e.engine.DetectContent(data)
@@ -495,7 +494,7 @@ func (e *Engine) ActiveMatch(baseURL string, level int, transport http.RoundTrip
 			}
 			defer resp.Body.Close()
 
-			return httputils.ReadRaw(resp), true
+			return types.ReadRaw(resp), true
 		}))
 
 		for _, finger := range fEngine.HTTPFingers {

@@ -121,7 +121,7 @@ results, err := engine.Scan(ctx, "10.0.0.0/16", "80,443,8080")
 也可以通过 Workflow 直接设置：
 
 ```go
-workflow := &types.Workflow{
+workflow := &gogo.Workflow{
     IP:    "10.0.0.0/16",
     Ports: "80,443,8080",
     Mod:   gogo.ModSmart,
@@ -143,7 +143,7 @@ results, err := engine.Workflow(ctx, workflow)
 Workflow 允许更精细地控制扫描行为，支持 Mod、Ping、探针等高级配置：
 
 ```go
-workflow := &types.Workflow{
+workflow := &gogo.Workflow{
     Name:  "internal-scan",
     IP:    "192.168.1.0/24",
     Ports: "80,443,8080",
@@ -205,7 +205,7 @@ c := client.New(
 )
 defer c.Close()
 
-gogoEng, _ := c.Gogo()
+gogoEng, _ := gogo.FromClient(c)
 resultCh, _ := gogoEng.ScanStream(ctx, ip, ports)
 for result := range resultCh {
     related, _ := c.LookupResult(result)

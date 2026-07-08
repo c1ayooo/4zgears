@@ -67,16 +67,13 @@ func TestExecuteTaskAndResultHelpers(t *testing.T) {
 		t.Fatal("expected explicit empty templates to fail validation")
 	}
 
-	// OperatorResult (parsers.NeutronResult) embeds parsers.Result, so Matched is
-	// a promoted field and can't be set in a composite literal — assign it directly.
-	matchedResult := &types.OperatorResult{}
-	matchedResult.Matched = true
+	operatorResult := &types.OperatorResult{}
+	operatorResult.Matched = true
 	matched := &ExecuteResult{
-		success:  true,
-		template: &types.Template{Id: "demo"},
-		data:     &NeutronResult{Result: matchedResult},
+		TypedResult: types.NewResult(true, nil, operatorResult),
+		template:    &types.Template{Id: "demo"},
 	}
-	if !matched.Success() || !matched.Matched() || matched.Template().Id != "demo" || matched.Data() != matched.Result() {
+	if !matched.Success() || !matched.Matched() || matched.Template().Id != "demo" {
 		t.Fatalf("unexpected matched result helpers: %+v", matched)
 	}
 }

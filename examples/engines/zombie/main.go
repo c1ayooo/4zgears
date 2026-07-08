@@ -43,8 +43,8 @@ func main() {
 	}
 
 	ctx := zombie.NewContext().
-		SetThreads(*threads).
-		SetTimeout(*timeout)
+		WithThreads(*threads).
+		WithTimeout(*timeout)
 
 	targets := []zombie.Target{
 		{IP: *target, Service: *service, Port: *port},

@@ -34,13 +34,17 @@ jobs:
           go list -m all | tee modules.txt
           ! grep -E '=>|00010101000000|000000000000' modules.txt
 
-      - name: Run tests
-        run: |
-          go test -timeout 20m ./...
-          if [ -d cmd ]; then
-            go test -timeout 20m ./cmd/...
-            go build ./cmd/...
-          fi
+      - name: Run tests (L1 root module)
+        run: go test -timeout 20m ./...
+
+      - name: Run tests (L2 gogo)
+        run: cd gogo && go test -timeout 20m ./...
+
+      - name: Run tests (L2 spray)
+        run: cd spray && go test -timeout 20m ./...
+
+      - name: Run tests (L2 zombie)
+        run: cd zombie && go test -timeout 20m ./...
 
   consumer-build:
     name: External consumer build
@@ -77,5 +81,8 @@ jobs:
           EOF
           go mod edit -require=github.com/chainreactors/sdk@v0.0.0
           go mod edit -replace=github.com/chainreactors/sdk="$GITHUB_WORKSPACE"
+          go mod edit -replace=github.com/chainreactors/sdk/gogo="$GITHUB_WORKSPACE/gogo"
+          go mod edit -replace=github.com/chainreactors/sdk/spray="$GITHUB_WORKSPACE/spray"
+          go mod edit -replace=github.com/chainreactors/sdk/zombie="$GITHUB_WORKSPACE/zombie"
           go mod tidy
           go build .

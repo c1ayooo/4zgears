@@ -55,7 +55,7 @@ func TestExecuteInitializesWithEmptyCustomFingers(t *testing.T) {
 	ctx := NewContext()
 	timeoutCtx, cancel := context.WithTimeout(ctx.Context(), time.Second)
 	defer cancel()
-	ctx = ctx.WithContext(timeoutCtx).SetTimeout(1)
+	ctx = ctx.WithContext(timeoutCtx).WithTimeout(1)
 
 	resultCh, err := engine.CheckStream(ctx, []string{"http://127.0.0.1:1"})
 	if err != nil {
@@ -116,7 +116,7 @@ func TestEngineConcurrentCheckAndBrute(t *testing.T) {
 			defer wg.Done()
 			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 			defer cancel()
-			sprayCtx := NewContext().SetThreads(4).SetTimeout(1).WithContext(ctx)
+			sprayCtx := NewContext().WithThreads(4).WithTimeout(1).WithContext(ctx)
 
 			var count int
 			switch i % 3 {
@@ -183,7 +183,7 @@ func TestEngineConcurrentCancelledContexts(t *testing.T) {
 			defer wg.Done()
 			cancelled, cancel := context.WithCancel(context.Background())
 			cancel()
-			sprayCtx := NewContext().SetThreads(2).SetTimeout(1).WithContext(cancelled)
+			sprayCtx := NewContext().WithThreads(2).WithTimeout(1).WithContext(cancelled)
 
 			var ch <-chan *types.SprayResult
 			var err error
@@ -277,9 +277,9 @@ func TestEngineBruteBatchUsesRunnerTaskPool(t *testing.T) {
 
 	engine, _ := NewEngine(nil)
 	ctx := NewContext().
-		SetThreads(6).
-		SetTimeout(2).
-		SetMatch(`current.Path == "/admin"`)
+		WithThreads(6).
+		WithTimeout(2).
+		WithMatch(`current.Path == "/admin"`)
 
 	resultCh, err := engine.Execute(ctx, NewBruteTasks(baseURLs, []string{"admin"}))
 	if err != nil {
@@ -316,7 +316,7 @@ func TestEngineConcurrentExecuteWithSharedContext(t *testing.T) {
 	defer server.Close()
 
 	engine, _ := NewEngine(nil)
-	sharedCtx := NewContext().SetThreads(4).SetTimeout(1)
+	sharedCtx := NewContext().WithThreads(4).WithTimeout(1)
 
 	const workers = 8
 	var wg sync.WaitGroup
@@ -385,7 +385,8 @@ func TestContext(t *testing.T) {
 	}
 
 	// 测试 WithTimeout
-	timeoutCtx, _ := context.WithTimeout(ctx.Context(), 5*time.Second)
+	timeoutCtx, timeoutCancel := context.WithTimeout(ctx.Context(), 5*time.Second)
+	defer timeoutCancel()
 	ctx2 := ctx.WithContext(timeoutCtx)
 	if ctx2 == nil {
 		t.Error("WithTimeout should not return nil")
@@ -403,8 +404,9 @@ func TestContext(t *testing.T) {
 	cancel() // 清理
 
 	// 测试链式调用
-	baseCtx := NewContext().SetThreads(300).SetTimeout(20)
-	chainCtx, _ := context.WithTimeout(baseCtx.Context(), 10*time.Second)
+	baseCtx := NewContext().WithThreads(300).WithTimeout(20)
+	chainCtx, chainCancel := context.WithTimeout(baseCtx.Context(), 10*time.Second)
+	defer chainCancel()
 	ctx4 := baseCtx.WithContext(chainCtx)
 	runCtx := ctx4
 	if runCtx.opt.Threads != 300 {
@@ -482,7 +484,7 @@ func TestCapacityThrottlesConcurrentChecks(t *testing.T) {
 			defer wg.Done()
 			ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 			defer cancel()
-			sprayCtx := NewContext().SetThreads(4).SetTimeout(2).WithContext(ctx)
+			sprayCtx := NewContext().WithThreads(4).WithTimeout(2).WithContext(ctx)
 
 			ch, err := engine.CheckStream(sprayCtx, []string{server.URL})
 			if err != nil {
@@ -520,7 +522,7 @@ func TestCapacityContextCancellation(t *testing.T) {
 	// Cancelled context should fail Acquire
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-	sprayCtx := NewContext().SetThreads(4).SetTimeout(1).WithContext(ctx)
+	sprayCtx := NewContext().WithThreads(4).WithTimeout(1).WithContext(ctx)
 
 	_, err := engine.CheckStream(sprayCtx, []string{"http://127.0.0.1:1"})
 	if err == nil {
@@ -630,7 +632,7 @@ func TestSpray(t *testing.T) {
 	defer server.Close()
 
 	// 3. 使用
-	ctx := NewContext().SetThreads(2).SetTimeout(2)
+	ctx := NewContext().WithThreads(2).WithTimeout(2)
 
 	// URL 检测
 	urls := []string{server.URL, server.URL + "/admin"}
@@ -650,7 +652,7 @@ func TestSpray(t *testing.T) {
 
 	// 路径暴力破解
 	wordlist := []string{"admin", "api", "missing"}
-	bruteCtx := NewContext().SetThreads(2).SetTimeout(2).SetMatch(`current.Path == "/admin"`)
+	bruteCtx := NewContext().WithThreads(2).WithTimeout(2).WithMatch(`current.Path == "/admin"`)
 	resultCh2, err := engine.BruteStream(bruteCtx, server.URL, wordlist)
 	if err != nil {
 		t.Fatalf("BruteStream() error = %v", err)

@@ -390,7 +390,7 @@ func TestEngine_StatsCallback(t *testing.T) {
 	eng := mustEngine(t, NewConfig().WithTemplatePaths(writeTempTemplate(t, tmplPrivateKey)))
 
 	var called int32
-	ctx := NewContext().SetStatsHandler(func(s types.Stats) {
+	ctx := NewContext().WithStatsHandler(func(s types.Stats) {
 		atomic.AddInt32(&called, 1)
 		if s.Engine != "proton" {
 			t.Errorf("expected engine=proton, got %s", s.Engine)
@@ -457,9 +457,6 @@ func TestEngine_ConfigFilter_IDs(t *testing.T) {
 	})
 
 	eng := mustEngine(t, NewConfig().WithTemplatePaths(tmplDir).WithIDs("password-extract"))
-	// The file extractor drops dummy values like "test"; use a realistic value so
-	// only the ID filter (not the FP filter) decides the outcome. "PRIVATE KEY" stays
-	// in the input to assert the excluded private-key-detect rule does not fire.
 	findings := eng.ScanData([]byte("PRIVATE KEY\npassword = test123\n"), "all.txt")
 	if len(findings) != 1 {
 		t.Fatalf("expected 1 finding, got %d", len(findings))

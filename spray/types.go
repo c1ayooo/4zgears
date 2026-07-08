@@ -48,69 +48,69 @@ func (c *Context) Context() context.Context {
 	return c.ctx
 }
 
-// SetThreads 设置线程数
-func (c *Context) SetThreads(threads int) *Context {
+// WithThreads 设置线程数
+func (c *Context) WithThreads(threads int) *Context {
 	c.opt.Threads = threads
 	return c
 }
 
-// SetTimeout 设置超时时间（秒）
-func (c *Context) SetTimeout(timeout int) *Context {
+// WithTimeout 设置超时时间（秒）
+func (c *Context) WithTimeout(timeout int) *Context {
 	c.opt.Timeout = timeout
 	return c
 }
 
-// SetMethod 设置 HTTP 方法
-func (c *Context) SetMethod(method string) *Context {
+// WithMethod 设置 HTTP 方法
+func (c *Context) WithMethod(method string) *Context {
 	c.opt.Method = method
 	return c
 }
 
-// SetHeaders 设置自定义请求头
-func (c *Context) SetHeaders(headers []string) *Context {
+// WithHeaders 设置自定义请求头
+func (c *Context) WithHeaders(headers []string) *Context {
 	c.opt.Headers = headers
 	return c
 }
 
-// SetHost 设置自定义Host头
-func (c *Context) SetHost(host string) *Context {
+// WithHost 设置自定义Host头
+func (c *Context) WithHost(host string) *Context {
 	c.opt.Host = host
 	return c
 }
 
-// SetMod 设置运行模式 (path/host/param)
-func (c *Context) SetMod(mod string) *Context {
+// WithMod 设置运行模式 (path/host/param)
+func (c *Context) WithMod(mod string) *Context {
 	c.opt.Mod = mod
 	return c
 }
 
-// SetFilter 设置过滤规则
-func (c *Context) SetFilter(filter string) *Context {
+// WithFilter 设置过滤规则
+func (c *Context) WithFilter(filter string) *Context {
 	c.opt.Filter = filter
 	return c
 }
 
-// SetMatch 设置匹配规则
-func (c *Context) SetMatch(match string) *Context {
+// WithMatch 设置匹配规则
+func (c *Context) WithMatch(match string) *Context {
 	c.opt.Match = match
 	return c
 }
 
-// SetProxy 设置本次执行使用的代理（支持多级代理链）。
+// WithProxy 设置本次执行使用的代理（支持多级代理链）。
 // spray 在内部 NewRunner 时自行解析 opt.Proxies 构建 proxyclient 链。
 // 传入空参数表示清除 Context 级代理，回退到 Config / Client 级配置。
-func (c *Context) SetProxy(proxies ...string) *Context {
+func (c *Context) WithProxy(proxies ...string) *Context {
 	c.opt.Proxies = proxies
 	return c
 }
 
-// SetOption 设置完整选项
-func (c *Context) SetOption(opt *Option) *Context {
+// WithOption 设置完整选项
+func (c *Context) WithOption(opt *Option) *Context {
 	c.opt = cloneOption(opt)
 	return c
 }
 
-func (c *Context) SetStatsHandler(handler func(types.Stats)) *Context {
+func (c *Context) WithStatsHandler(handler func(types.Stats)) *Context {
 	c.statsHandler = handler
 	return c
 }
@@ -127,68 +127,68 @@ func (c *Context) emitStats(stats types.Stats) {
 // Plugin 配置方法
 // ========================================
 
-// SetAdvance 启用所有插件
-func (c *Context) SetAdvance(enable bool) *Context {
+// WithAdvance 启用所有插件
+func (c *Context) WithAdvance(enable bool) *Context {
 	c.opt.Advance = enable
 	return c
 }
 
-// SetActivePlugin 启用主动指纹路径插件
-func (c *Context) SetActivePlugin(enable bool) *Context {
+// WithActivePlugin 启用主动指纹路径插件
+func (c *Context) WithActivePlugin(enable bool) *Context {
 	c.opt.ActivePlugin = enable
 	return c
 }
 
-// SetReconPlugin 启用信息提取插件
-func (c *Context) SetReconPlugin(enable bool) *Context {
+// WithReconPlugin 启用信息提取插件
+func (c *Context) WithReconPlugin(enable bool) *Context {
 	c.opt.ReconPlugin = enable
 	return c
 }
 
-// SetBakPlugin 启用备份文件发现插件
-func (c *Context) SetBakPlugin(enable bool) *Context {
+// WithBakPlugin 启用备份文件发现插件
+func (c *Context) WithBakPlugin(enable bool) *Context {
 	c.opt.BakPlugin = enable
 	return c
 }
 
-// SetFuzzuliPlugin 启用 Fuzzuli 插件
-func (c *Context) SetFuzzuliPlugin(enable bool) *Context {
+// WithFuzzuliPlugin 启用 Fuzzuli 插件
+func (c *Context) WithFuzzuliPlugin(enable bool) *Context {
 	c.opt.FuzzuliPlugin = enable
 	return c
 }
 
-// SetCommonPlugin 启用常见文件发现插件
-func (c *Context) SetCommonPlugin(enable bool) *Context {
+// WithCommonPlugin 启用常见文件发现插件
+func (c *Context) WithCommonPlugin(enable bool) *Context {
 	c.opt.CommonPlugin = enable
 	return c
 }
 
-// SetCrawlPlugin 启用爬虫插件
-func (c *Context) SetCrawlPlugin(enable bool) *Context {
+// WithCrawlPlugin 启用爬虫插件
+func (c *Context) WithCrawlPlugin(enable bool) *Context {
 	c.opt.CrawlPlugin = enable
 	return c
 }
 
-// SetCrawlDepth 设置爬虫深度
-func (c *Context) SetCrawlDepth(depth int) *Context {
+// WithCrawlDepth 设置爬虫深度
+func (c *Context) WithCrawlDepth(depth int) *Context {
 	c.opt.CrawlDepth = depth
 	return c
 }
 
-// SetFinger 启用主动指纹检测
-func (c *Context) SetFinger(enable bool) *Context {
+// WithFinger 启用主动指纹检测
+func (c *Context) WithFinger(enable bool) *Context {
 	c.opt.Finger = enable
 	return c
 }
 
-// SetExtracts 设置信息提取规则
-func (c *Context) SetExtracts(extracts []string) *Context {
+// WithExtracts 设置信息提取规则
+func (c *Context) WithExtracts(extracts []string) *Context {
 	c.opt.Extracts = extracts
 	return c
 }
 
-// SetRecursiveDepth 设置递归深度
-func (c *Context) SetRecursiveDepth(depth int) *Context {
+// WithRecursiveDepth 设置递归深度
+func (c *Context) WithRecursiveDepth(depth int) *Context {
 	c.opt.Depth = depth
 	return c
 }
@@ -197,22 +197,22 @@ func (c *Context) SetRecursiveDepth(depth int) *Context {
 // 字典 / 规则配置方法
 // ========================================
 
-func (c *Context) SetDictionaries(dicts []string) *Context {
+func (c *Context) WithDictionaries(dicts []string) *Context {
 	c.opt.Dictionaries = dicts
 	return c
 }
 
-func (c *Context) SetRules(rules []string) *Context {
+func (c *Context) WithRules(rules []string) *Context {
 	c.opt.Rules = rules
 	return c
 }
 
-func (c *Context) SetWord(word string) *Context {
+func (c *Context) WithWord(word string) *Context {
 	c.opt.Word = word
 	return c
 }
 
-func (c *Context) SetDefaultDict(enable bool) *Context {
+func (c *Context) WithDefaultDict(enable bool) *Context {
 	c.opt.DefaultDict = enable
 	return c
 }
@@ -272,7 +272,7 @@ func (c *Config) WithCapacity(total int) *Config {
 	return c
 }
 
-// WithProxy 设置引擎级默认代理（支持多级代理链）。可被 Context.SetProxy 覆盖。
+// WithProxy 设置引擎级默认代理（支持多级代理链）。可被 Context.WithProxy 覆盖。
 func (c *Config) WithProxy(proxies ...string) *Config {
 	c.Proxy = proxies
 	return c

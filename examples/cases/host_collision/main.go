@@ -47,9 +47,9 @@ func main() {
 	// 配置上下文 - 关键：设置 Mod 为 "host"
 	fmt.Println("⚙️  Configuring spray context...")
 	ctx := spray.NewContext().
-		SetThreads(100). // 并发线程数
-		SetTimeout(5).   // 超时时间
-		SetMod("host")   // 设置为 host 模式（关键！）
+		WithThreads(100). // 并发线程数
+		WithTimeout(5).   // 超时时间
+		WithMod("host")   // 设置为 host 模式（关键！）
 
 	fmt.Printf("   Mode: host\n")
 	fmt.Printf("   Threads: 100\n")

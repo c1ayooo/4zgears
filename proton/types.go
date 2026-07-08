@@ -45,7 +45,7 @@ func (c *Context) WithContext(ctx context.Context) *Context {
 	}
 }
 
-func (c *Context) SetStatsHandler(handler func(types.Stats)) *Context {
+func (c *Context) WithStatsHandler(handler func(types.Stats)) *Context {
 	c.statsHandler = handler
 	return c
 }

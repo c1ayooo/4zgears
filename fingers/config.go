@@ -33,8 +33,8 @@ func (c *Config) Validate() error {
 	return nil
 }
 
-// SetEnableEngines 设置启用的引擎列表
-func (c *Config) SetEnableEngines(engines []string) *Config {
+// WithEnableEngines 设置启用的引擎列表
+func (c *Config) WithEnableEngines(engines []string) *Config {
 	c.EnableEngines = engines
 	return c
 }

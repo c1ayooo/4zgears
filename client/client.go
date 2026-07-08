@@ -7,13 +7,10 @@ import (
 	"sync"
 
 	"github.com/chainreactors/sdk/fingers"
-	"github.com/chainreactors/sdk/gogo"
 	"github.com/chainreactors/sdk/neutron"
 	"github.com/chainreactors/sdk/pkg/association"
 	"github.com/chainreactors/sdk/pkg/types"
 	"github.com/chainreactors/sdk/proton"
-	"github.com/chainreactors/sdk/spray"
-	"github.com/chainreactors/sdk/zombie"
 )
 
 type Option func(*options)
@@ -23,12 +20,10 @@ type options struct {
 	resourceProvider func(string) []byte
 	indexOptions     *association.IndexOptions
 	proxy            []string // 全局默认代理，下沉到各引擎（可被引擎 Config / Context 覆盖）
+	engineConfigs    map[string]any
 
 	fingersConfig *fingers.Config
 	neutronConfig *neutron.Config
-	gogoConfig    *gogo.Config
-	sprayConfig   *spray.Config
-	zombieConfig  *zombie.Config
 	protonConfig  *proton.Config
 }
 
@@ -40,8 +35,8 @@ func WithResourceProvider(rp func(string) []byte) Option {
 	return func(o *options) { o.resourceProvider = rp }
 }
 
-// WithProxy 设置全局默认代理（支持多级代理链），应用于 gogo / spray / zombie
-// 所有引擎。各引擎 Config.WithProxy 或 Context.SetProxy 可覆盖此默认值。
+// WithProxy 设置全局默认代理（支持多级代理链），应用于基础引擎和已注册扩展引擎。
+// 各引擎 Config.WithProxy 或 Context.WithProxy 可覆盖此默认值。
 // 支持 proxyclient 的全部协议，例如：
 //
 //	client.New(client.WithProxy("socks5://127.0.0.1:1080"))
@@ -69,20 +64,20 @@ func WithNeutronConfig(cfg *neutron.Config) Option {
 	return func(o *options) { o.neutronConfig = cfg }
 }
 
-func WithGogoConfig(cfg *gogo.Config) Option {
-	return func(o *options) { o.gogoConfig = cfg }
-}
-
-func WithSprayConfig(cfg *spray.Config) Option {
-	return func(o *options) { o.sprayConfig = cfg }
-}
-
-func WithZombieConfig(cfg *zombie.Config) Option {
-	return func(o *options) { o.zombieConfig = cfg }
-}
-
 func WithProtonConfig(cfg *proton.Config) Option {
 	return func(o *options) { o.protonConfig = cfg }
+}
+
+// WithEngineConfig stores configuration for a registered extension engine.
+// Extension packages usually wrap this with a typed helper, for example
+// gogo.WithClientConfig(cfg).
+func WithEngineConfig(name string, cfg any) Option {
+	return func(o *options) {
+		if o.engineConfigs == nil {
+			o.engineConfigs = make(map[string]any)
+		}
+		o.engineConfigs[normalizeName(name)] = cfg
+	}
 }
 
 type Client struct {
@@ -91,11 +86,9 @@ type Client struct {
 
 	fingers lazy[*fingers.Engine]
 	neutron lazy[*neutron.Engine]
-	gogo    lazy[*gogo.Engine]
-	spray   lazy[*spray.Engine]
-	zombie  lazy[*zombie.Engine]
 	proton  lazy[*proton.Engine]
 	index   lazy[*association.Index]
+	engines map[string]types.Engine
 }
 
 func New(opts ...Option) *Client {
@@ -106,12 +99,21 @@ func New(opts ...Option) *Client {
 	c := &Client{opts: o}
 	c.fingers.initFn = c.initFingers
 	c.neutron.initFn = c.initNeutron
-	c.gogo.initFn = c.initGogo
-	c.spray.initFn = c.initSpray
-	c.zombie.initFn = c.initZombie
 	c.proton.initFn = c.initProton
 	c.index.initFn = c.initIndex
 	return c
+}
+
+func (c *Client) Providers() []types.Provider {
+	return append([]types.Provider(nil), c.opts.providers...)
+}
+
+func (c *Client) ResourceProvider() func(string) []byte {
+	return c.opts.resourceProvider
+}
+
+func (c *Client) Proxy() []string {
+	return append([]string(nil), c.opts.proxy...)
 }
 
 // ========================================
@@ -152,92 +154,6 @@ func (c *Client) initNeutron() (*neutron.Engine, error) {
 	eng, err := neutron.NewEngine(cfg)
 	if err != nil {
 		return nil, fmt.Errorf("create neutron engine: %w", err)
-	}
-	return eng, nil
-}
-
-func (c *Client) initGogo() (*gogo.Engine, error) {
-	fingersEng, err := c.fingers.get()
-	if err != nil {
-		return nil, fmt.Errorf("gogo requires fingers: %w", err)
-	}
-	neutronEng, err := c.neutron.get()
-	if err != nil {
-		return nil, fmt.Errorf("gogo requires neutron: %w", err)
-	}
-
-	cfg := c.opts.gogoConfig
-	if cfg == nil {
-		cfg = gogo.NewConfig()
-	}
-	if cfg.FingersEngine == nil {
-		cfg.WithFingersEngine(fingersEng)
-	}
-	if cfg.NeutronEngine == nil {
-		cfg.WithNeutronEngine(neutronEng)
-	}
-	if len(cfg.Providers) == 0 && len(c.opts.providers) > 0 {
-		cfg.WithProvider(c.opts.providers...)
-	}
-	if cfg.ResourceProvider == nil && c.opts.resourceProvider != nil {
-		cfg.WithResourceProvider(c.opts.resourceProvider)
-	}
-	if len(cfg.Proxy) == 0 && len(c.opts.proxy) > 0 {
-		cfg.Proxy = c.opts.proxy
-	}
-
-	eng, err := gogo.NewEngine(cfg)
-	if err != nil {
-		return nil, fmt.Errorf("init gogo engine: %w", err)
-	}
-	return eng, nil
-}
-
-func (c *Client) initSpray() (*spray.Engine, error) {
-	fingersEng, err := c.fingers.get()
-	if err != nil {
-		return nil, fmt.Errorf("spray requires fingers: %w", err)
-	}
-
-	cfg := c.opts.sprayConfig
-	if cfg == nil {
-		cfg = spray.NewConfig()
-	}
-	if len(cfg.Providers) == 0 && len(c.opts.providers) > 0 {
-		cfg.WithProvider(c.opts.providers...)
-	}
-	if cfg.FingersEngine == nil {
-		cfg.WithFingersEngine(fingersEng)
-	}
-	if cfg.ResourceProvider == nil && c.opts.resourceProvider != nil {
-		cfg.WithResourceProvider(c.opts.resourceProvider)
-	}
-	if len(cfg.Proxy) == 0 && len(c.opts.proxy) > 0 {
-		cfg.Proxy = c.opts.proxy
-	}
-
-	eng, err := spray.NewEngine(cfg)
-	if err != nil {
-		return nil, fmt.Errorf("init spray engine: %w", err)
-	}
-	return eng, nil
-}
-
-func (c *Client) initZombie() (*zombie.Engine, error) {
-	cfg := c.opts.zombieConfig
-	if cfg == nil {
-		cfg = zombie.NewConfig()
-	}
-	if cfg.ResourceProvider == nil && c.opts.resourceProvider != nil {
-		cfg.WithResourceProvider(c.opts.resourceProvider)
-	}
-	if len(cfg.Proxy) == 0 && len(c.opts.proxy) > 0 {
-		cfg.Proxy = c.opts.proxy
-	}
-
-	eng, err := zombie.NewEngine(cfg)
-	if err != nil {
-		return nil, fmt.Errorf("init zombie engine: %w", err)
 	}
 	return eng, nil
 }
@@ -293,24 +209,6 @@ func (c *Client) Neutron() (*neutron.Engine, error) {
 	return c.neutron.get()
 }
 
-func (c *Client) Gogo() (*gogo.Engine, error) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	return c.gogo.get()
-}
-
-func (c *Client) Spray() (*spray.Engine, error) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	return c.spray.get()
-}
-
-func (c *Client) Zombie() (*zombie.Engine, error) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	return c.zombie.get()
-}
-
 func (c *Client) Proton() (*proton.Engine, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -327,9 +225,6 @@ func (c *Client) Proton() (*proton.Engine, error) {
 //	c.Load("proton", "zombie")           // 仅加载指定引擎
 //	c.Load()                              // 加载全部已配置引擎
 func (c *Client) Load(names ...string) error {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-
 	if len(names) == 0 {
 		return c.loadConfigured()
 	}
@@ -342,58 +237,41 @@ func (c *Client) Load(names ...string) error {
 }
 
 func (c *Client) loadByName(name string) error {
+	name = normalizeName(name)
 	switch name {
 	case "fingers":
-		_, err := c.fingers.get()
+		_, err := c.Fingers()
 		return err
 	case "neutron":
-		_, err := c.neutron.get()
-		return err
-	case "gogo":
-		_, err := c.gogo.get()
-		return err
-	case "spray":
-		_, err := c.spray.get()
-		return err
-	case "zombie":
-		_, err := c.zombie.get()
+		_, err := c.Neutron()
 		return err
 	case "proton":
-		_, err := c.proton.get()
+		_, err := c.Proton()
 		return err
 	default:
-		return fmt.Errorf("unknown engine: %s", name)
+		_, err := c.Engine(name)
+		return err
 	}
 }
 
 func (c *Client) loadConfigured() error {
 	if c.opts.fingersConfig != nil || len(c.opts.providers) > 0 {
-		if _, err := c.fingers.get(); err != nil {
+		if _, err := c.Fingers(); err != nil {
 			return fmt.Errorf("load fingers: %w", err)
 		}
 	}
 	if c.opts.neutronConfig != nil || len(c.opts.providers) > 0 {
-		if _, err := c.neutron.get(); err != nil {
+		if _, err := c.Neutron(); err != nil {
 			return fmt.Errorf("load neutron: %w", err)
 		}
 	}
-	if c.opts.gogoConfig != nil {
-		if _, err := c.gogo.get(); err != nil {
-			return fmt.Errorf("load gogo: %w", err)
-		}
-	}
-	if c.opts.sprayConfig != nil {
-		if _, err := c.spray.get(); err != nil {
-			return fmt.Errorf("load spray: %w", err)
-		}
-	}
-	if c.opts.zombieConfig != nil {
-		if _, err := c.zombie.get(); err != nil {
-			return fmt.Errorf("load zombie: %w", err)
+	for name := range c.opts.engineConfigs {
+		if _, err := c.Engine(name); err != nil {
+			return fmt.Errorf("load %s: %w", name, err)
 		}
 	}
 	if c.opts.protonConfig != nil {
-		if _, err := c.proton.get(); err != nil {
+		if _, err := c.Proton(); err != nil {
 			return fmt.Errorf("load proton: %w", err)
 		}
 	}
@@ -403,6 +281,46 @@ func (c *Client) loadConfigured() error {
 		}
 	}
 	return nil
+}
+
+// Engine returns a registered extension engine by name. Base engines should use
+// the typed accessors Fingers, Neutron and Proton.
+func (c *Client) Engine(name string) (types.Engine, error) {
+	name = normalizeName(name)
+	c.mu.Lock()
+	if c.engines != nil {
+		if eng := c.engines[name]; eng != nil {
+			c.mu.Unlock()
+			return eng, nil
+		}
+	}
+	c.mu.Unlock()
+
+	factory := Lookup(name)
+	if factory == nil {
+		return nil, fmt.Errorf("engine %q is not registered: import its SDK package", name)
+	}
+	eng, err := factory(c, c.opts.engineConfigs[name])
+	if err != nil {
+		return nil, err
+	}
+	if eng == nil {
+		return nil, fmt.Errorf("engine %q factory returned nil", name)
+	}
+
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.engines == nil {
+		c.engines = make(map[string]types.Engine)
+	}
+	if existing := c.engines[name]; existing != nil {
+		if closer, ok := eng.(interface{ Close() error }); ok {
+			_ = closer.Close()
+		}
+		return existing, nil
+	}
+	c.engines[name] = eng
+	return eng, nil
 }
 
 // ========================================
@@ -477,12 +395,16 @@ func (c *Client) BuildIndex(ctx context.Context, opts ...association.IndexOption
 func (c *Client) Close() error {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	return errors.Join(
-		c.gogo.close(),
-		c.spray.close(),
-		c.neutron.close(),
-		c.fingers.close(),
-		c.zombie.close(),
-		c.proton.close(),
-	)
+	var errs []error
+	for name, eng := range c.engines {
+		if eng == nil {
+			continue
+		}
+		if err := eng.Close(); err != nil {
+			errs = append(errs, fmt.Errorf("close %s: %w", name, err))
+		}
+		delete(c.engines, name)
+	}
+	errs = append(errs, c.neutron.close(), c.fingers.close(), c.proton.close())
+	return errors.Join(errs...)
 }

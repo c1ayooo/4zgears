@@ -139,7 +139,7 @@ result, _ := c.LookupByFinger("tomcat")
 result, _ := c.LookupByCVE("CVE-2021-44228")
 
 // 扫描结果直接关联
-gogoEng, _ := c.Gogo()
+gogoEng, _ := gogo.FromClient(c)
 resultCh, _ := gogoEng.ScanStream(ctx, ip, ports)
 for r := range resultCh {
     related, _ := c.LookupResult(r)

@@ -11,7 +11,6 @@ import (
 	"github.com/chainreactors/sdk/pkg/association"
 	"github.com/chainreactors/sdk/pkg/cyberhub"
 	"github.com/chainreactors/sdk/pkg/types"
-	"github.com/chainreactors/utils/httputils"
 )
 
 func main() {
@@ -27,7 +26,7 @@ func main() {
 
 	pocProvider := cyberhub.NewProvider(hubURL, apiKey)
 	pocProvider.WithTimeout(300 * time.Second)
-	pocProvider.WithFilter(types.NewExportFilter().WithDraft(true).WithReviewStatus(types.ReviewStatusPending))
+	pocProvider.WithFilter(cyberhub.NewExportFilter().WithDraft(true).WithReviewStatus(cyberhub.ReviewStatusPending))
 
 	// 1. 指纹引擎
 	engine, err := fingers.NewEngine(fingers.NewConfig().WithProvider(fingerProvider))
@@ -51,7 +50,7 @@ func main() {
 	}
 	defer resp.Body.Close()
 
-	frameworks, _ := engine.Get().DetectContent(httputils.ReadRaw(resp))
+	frameworks, _ := engine.Get().DetectContent(types.ReadRaw(resp))
 	for _, fw := range frameworks {
 		r := idx.Lookup(association.NewQuery().WithFingers(fw.Name))
 		fmt.Printf("[%s] cpe=%s  pocs=%d\n", fw.Name, fw.CPE(), len(r.Templates))

@@ -62,15 +62,15 @@ func TestSprayCrawlAndDeepFinger(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	opt := types.NewDefaultSprayOption()
+	opt := spray.NewDefaultOption()
 	opt.Fuzzy = true
 	ctx := spray.NewContext().
-		SetOption(opt).
-		SetThreads(4).
-		SetTimeout(2).
-		SetCrawlPlugin(true).
-		SetFinger(true).
-		SetCrawlDepth(2)
+		WithOption(opt).
+		WithThreads(4).
+		WithTimeout(2).
+		WithCrawlPlugin(true).
+		WithFinger(true).
+		WithCrawlDepth(2)
 
 	results, err := sprayEng.Brute(ctx, srv.URL, []string{"/"})
 	if err != nil {
