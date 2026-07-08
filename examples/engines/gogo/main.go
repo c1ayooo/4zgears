@@ -49,8 +49,8 @@ func main() {
 	}
 
 	ctx := gogo.NewContext().
-		SetThreads(*threads).
-		SetVersionLevel(*versionLevel)
+		WithThreads(*threads).
+		WithVersionLevel(*versionLevel)
 
 	results, err := engine.Scan(ctx, *target, *ports)
 	if err != nil {

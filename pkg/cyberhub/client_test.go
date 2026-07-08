@@ -105,7 +105,7 @@ func TestApplyFilterParams_Statuses(t *testing.T) {
 
 func TestApplyFilterParams_ReviewStatus(t *testing.T) {
 	params := url.Values{}
-	filter := &ExportFilter{ReviewStatus: types.ReviewStatusApproved}
+	filter := &ExportFilter{ReviewStatus: ReviewStatusApproved}
 	applyFilterParams(params, filter)
 
 	if params.Get("review_status") != "approved" {

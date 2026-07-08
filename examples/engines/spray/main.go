@@ -68,11 +68,11 @@ func main() {
 	}
 
 	sprayCtx := spray.NewContext().
-		SetThreads(*threads).
-		SetTimeout(*timeout).
-		SetMethod(*method)
+		WithThreads(*threads).
+		WithTimeout(*timeout).
+		WithMethod(*method)
 	if *headers != "" {
-		sprayCtx.SetHeaders(strings.Split(*headers, ","))
+		sprayCtx.WithHeaders(strings.Split(*headers, ","))
 	}
 
 	resultCh, err := sprayEngine.Execute(sprayCtx, spray.NewCheckTask(urls))

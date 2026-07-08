@@ -117,7 +117,7 @@ func TestEngineConcurrentScanScenarios(t *testing.T) {
 			defer wg.Done()
 			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 			defer cancel()
-			gogoCtx := NewContext().SetThreads(4).SetDelay(1).SetVersionLevel(0).WithContext(ctx)
+			gogoCtx := NewContext().WithThreads(4).WithDelay(1).WithVersionLevel(0).WithContext(ctx)
 
 			switch i % 3 {
 			case 0:
@@ -181,7 +181,7 @@ func TestEngineConcurrentCancelledContexts(t *testing.T) {
 			defer wg.Done()
 			cancelled, cancel := context.WithCancel(context.Background())
 			cancel()
-			gogoCtx := NewContext().SetThreads(2).SetDelay(1).WithContext(cancelled)
+			gogoCtx := NewContext().WithThreads(2).WithDelay(1).WithContext(cancelled)
 
 			var ch <-chan *types.GOGOResult
 			var err error
@@ -232,16 +232,16 @@ func splitTestServerHostPort(t *testing.T, rawURL string) (string, string) {
 	return host, port
 }
 
-// TestEngineSetThreads 测试设置线程数
-func TestContextSetThreads(t *testing.T) {
+// TestContextWithThreads 测试设置线程数
+func TestContextWithThreads(t *testing.T) {
 	ctx := NewContext()
 
-	ctx.SetThreads(500)
+	ctx.WithThreads(500)
 	if ctx.threads != 500 {
 		t.Errorf("Expected threads 500, got %d", ctx.threads)
 	}
 
-	ctx.SetThreads(2000)
+	ctx.WithThreads(2000)
 	if ctx.threads != 2000 {
 		t.Errorf("Expected threads 2000, got %d", ctx.threads)
 	}
@@ -276,7 +276,7 @@ func TestContext(t *testing.T) {
 	cancel() // 清理
 
 	// 测试链式调用
-	baseCtx := NewContext().SetThreads(500).SetVersionLevel(3)
+	baseCtx := NewContext().WithThreads(500).WithVersionLevel(3)
 	chainCtx, chainCancel := context.WithTimeout(baseCtx.Context(), 10*time.Second)
 	defer chainCancel()
 	ctx4 := baseCtx.WithContext(chainCtx)
@@ -358,7 +358,7 @@ func TestCapacityThrottlesConcurrentScans(t *testing.T) {
 			defer wg.Done()
 			ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 			defer cancel()
-			gogoCtx := NewContext().SetThreads(4).SetDelay(1).WithContext(ctx)
+			gogoCtx := NewContext().WithThreads(4).WithDelay(1).WithContext(ctx)
 
 			ch, err := engine.ScanStream(gogoCtx, host, port)
 			if err != nil {
@@ -399,7 +399,7 @@ func TestCapacityContextCancellation(t *testing.T) {
 	// Try to scan with cancelled context — should fail immediately
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-	gogoCtx := NewContext().SetThreads(4).WithContext(ctx)
+	gogoCtx := NewContext().WithThreads(4).WithContext(ctx)
 
 	_, err := engine.ScanStream(gogoCtx, "127.0.0.1", "65535")
 	if err == nil {
@@ -517,7 +517,7 @@ func TestScanIntegration(t *testing.T) {
 		t.Skipf("Init failed (may need finger database): %v", err)
 	}
 
-	ctx := NewContext().SetThreads(10).SetDelay(1)
+	ctx := NewContext().WithThreads(10).WithDelay(1)
 	timeoutCtx, cancel := context.WithTimeout(ctx.Context(), 30*time.Second)
 	defer cancel()
 	ctx = ctx.WithContext(timeoutCtx)

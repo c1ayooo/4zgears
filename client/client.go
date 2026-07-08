@@ -36,7 +36,7 @@ func WithResourceProvider(rp func(string) []byte) Option {
 }
 
 // WithProxy 设置全局默认代理（支持多级代理链），应用于基础引擎和已注册扩展引擎。
-// 各引擎 Config.WithProxy 或 Context.SetProxy 可覆盖此默认值。
+// 各引擎 Config.WithProxy 或 Context.WithProxy 可覆盖此默认值。
 // 支持 proxyclient 的全部协议，例如：
 //
 //	client.New(client.WithProxy("socks5://127.0.0.1:1080"))

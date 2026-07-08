@@ -58,10 +58,10 @@ func (c *Context) WithContext(ctx context.Context) *Context {
 	}
 }
 
-// SetProxy 设置本次执行使用的代理（支持多级代理链）。仅对支持代理的插件生效
+// WithProxy 设置本次执行使用的代理（支持多级代理链）。仅对支持代理的插件生效
 // （ssh/smb/vnc/ftp/rsync/redis 等原生 TCP 或可注入拨号器的插件）。
 // 传入空参数表示清除 Context 级代理，回退到 Config / Client 级配置。
-func (c *Context) SetProxy(proxies ...string) *Context {
+func (c *Context) WithProxy(proxies ...string) *Context {
 	c.proxy = proxies
 	return c
 }
@@ -73,43 +73,43 @@ func (c *Context) Context() context.Context {
 	return c.ctx
 }
 
-func (c *Context) SetOption(opt *Option) *Context {
+func (c *Context) WithOption(opt *Option) *Context {
 	c.opt = CloneOption(opt)
 	return c
 }
 
-func (c *Context) SetThreads(threads int) *Context {
+func (c *Context) WithThreads(threads int) *Context {
 	if threads > 0 {
 		c.opt.Threads = threads
 	}
 	return c
 }
 
-func (c *Context) SetTimeout(timeout int) *Context {
+func (c *Context) WithTimeout(timeout int) *Context {
 	if timeout > 0 {
 		c.opt.Timeout = timeout
 	}
 	return c
 }
 
-func (c *Context) SetTop(top int) *Context {
+func (c *Context) WithTop(top int) *Context {
 	if top >= 0 {
 		c.opt.Top = top
 	}
 	return c
 }
 
-func (c *Context) SetFirstOnly(firstOnly bool) *Context {
+func (c *Context) WithFirstOnly(firstOnly bool) *Context {
 	c.opt.FirstOnly = firstOnly
 	return c
 }
 
-func (c *Context) SetNoUnauth(noUnauth bool) *Context {
+func (c *Context) WithNoUnauth(noUnauth bool) *Context {
 	c.opt.NoUnAuth = noUnauth
 	return c
 }
 
-func (c *Context) SetStatsHandler(handler func(types.Stats)) *Context {
+func (c *Context) WithStatsHandler(handler func(types.Stats)) *Context {
 	c.statsHandler = handler
 	return c
 }
@@ -146,7 +146,7 @@ func (c *Config) WithResourceProvider(provider func(string) []byte) *Config {
 	return c
 }
 
-// WithProxy 设置引擎级默认代理（支持多级代理链）。可被 Context.SetProxy 覆盖。
+// WithProxy 设置引擎级默认代理（支持多级代理链）。可被 Context.WithProxy 覆盖。
 func (c *Config) WithProxy(proxies ...string) *Config {
 	c.Proxy = proxies
 	return c

@@ -35,7 +35,7 @@ func main() {
 		return
 	}
 
-	filter := types.NewExportFilter().
+	filter := cyberhub.NewExportFilter().
 		WithNames(splitCSV(*names)...).
 		WithTags(splitCSV(*tags)...).
 		WithSources(splitCSV(*sources)...).

@@ -26,7 +26,7 @@ func main() {
 
 	pocProvider := cyberhub.NewProvider(hubURL, apiKey)
 	pocProvider.WithTimeout(300 * time.Second)
-	pocProvider.WithFilter(types.NewExportFilter().WithDraft(true).WithReviewStatus(types.ReviewStatusPending))
+	pocProvider.WithFilter(cyberhub.NewExportFilter().WithDraft(true).WithReviewStatus(cyberhub.ReviewStatusPending))
 
 	// 1. 指纹引擎
 	engine, err := fingers.NewEngine(fingers.NewConfig().WithProvider(fingerProvider))

@@ -54,7 +54,7 @@ func TestCapacityContextCancellation(t *testing.T) {
 
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-	zctx := NewContext().SetThreads(5).WithContext(ctx)
+	zctx := NewContext().WithThreads(5).WithContext(ctx)
 
 	_, err := engine.Execute(zctx, NewBruteTask([]Target{{IP: "127.0.0.1", Port: "22", Service: "ssh"}}))
 	if err == nil {
@@ -79,7 +79,7 @@ func TestExecuteAutoInit(t *testing.T) {
 
 	targets := []Target{{IP: "127.0.0.1", Port: "1", Service: "redis"}}
 	results, err := engine.Brute(
-		NewContext().SetThreads(2).SetTimeout(1).WithContext(ctx),
+		NewContext().WithThreads(2).WithTimeout(1).WithContext(ctx),
 		targets, nil, []string{"x"},
 	)
 	if err != nil {
@@ -135,7 +135,7 @@ func TestBruteWithCustomUsersPasswords(t *testing.T) {
 	defer cancel()
 
 	targets := []Target{{IP: "127.0.0.1", Port: "1", Service: "redis"}}
-	zctx := NewContext().SetThreads(2).SetTimeout(1).WithContext(ctx)
+	zctx := NewContext().WithThreads(2).WithTimeout(1).WithContext(ctx)
 
 	results, err := engine.Brute(zctx, targets, []string{"admin"}, []string{"pass1", "pass2"})
 	if err != nil {
@@ -152,7 +152,7 @@ func TestBruteStream(t *testing.T) {
 
 	targets := []Target{{IP: "127.0.0.1", Port: "1", Service: "redis"}}
 	ch, err := engine.BruteStream(
-		NewContext().SetThreads(2).SetTimeout(1).WithContext(ctx),
+		NewContext().WithThreads(2).WithTimeout(1).WithContext(ctx),
 		targets, nil, []string{"x"},
 	)
 	if err != nil {
@@ -170,7 +170,7 @@ func TestPitchfork(t *testing.T) {
 
 	targets := []Target{{IP: "127.0.0.1", Port: "1", Service: "redis"}}
 	auths := []Auth{{Username: "root", Password: "toor"}}
-	zctx := NewContext().SetThreads(2).SetTimeout(1).WithContext(ctx)
+	zctx := NewContext().WithThreads(2).WithTimeout(1).WithContext(ctx)
 
 	results, err := engine.Pitchfork(zctx, targets, auths)
 	if err != nil {
@@ -189,7 +189,7 @@ func TestPitchforkStream(t *testing.T) {
 	auths := []Auth{{Username: "root", Password: "toor"}}
 
 	ch, err := engine.PitchforkStream(
-		NewContext().SetThreads(2).SetTimeout(1).WithContext(ctx),
+		NewContext().WithThreads(2).WithTimeout(1).WithContext(ctx),
 		targets, auths,
 	)
 	if err != nil {
@@ -208,7 +208,7 @@ func TestSniper(t *testing.T) {
 	targets := []Target{
 		{IP: "127.0.0.1", Port: "1", Service: "redis", Username: "root", Password: "toor"},
 	}
-	zctx := NewContext().SetThreads(2).SetTimeout(1).WithContext(ctx)
+	zctx := NewContext().WithThreads(2).WithTimeout(1).WithContext(ctx)
 
 	results, err := engine.Sniper(zctx, targets)
 	if err != nil {
@@ -228,7 +228,7 @@ func TestSniperStream(t *testing.T) {
 	}
 
 	ch, err := engine.SniperStream(
-		NewContext().SetThreads(2).SetTimeout(1).WithContext(ctx),
+		NewContext().WithThreads(2).WithTimeout(1).WithContext(ctx),
 		targets,
 	)
 	if err != nil {
@@ -246,9 +246,9 @@ func TestStatsCallback(t *testing.T) {
 
 	var called int32
 	zctx := NewContext().
-		SetThreads(2).
-		SetTimeout(1).
-		SetStatsHandler(func(s types.Stats) {
+		WithThreads(2).
+		WithTimeout(1).
+		WithStatsHandler(func(s types.Stats) {
 			atomic.StoreInt32(&called, 1)
 			if s.Engine != "zombie" {
 				t.Errorf("stats engine = %q, want zombie", s.Engine)

@@ -85,14 +85,14 @@ func (c *Context) WithContext(ctx context.Context) *Context {
 	}
 }
 
-// SetMod 设置扫描模式 ("s"=smart, "ss"=super-smart, "sc"=super-smart-B, ""=default)
-func (c *Context) SetMod(mod string) *Context {
+// WithMod 设置扫描模式 ("s"=smart, "ss"=super-smart, "sc"=super-smart-B, ""=default)
+func (c *Context) WithMod(mod string) *Context {
 	c.mod = mod
 	return c
 }
 
-// SetExcludes 设置排除的 IP/CIDR 列表
-func (c *Context) SetExcludes(excludes ...string) *Context {
+// WithExcludes 设置排除的 IP/CIDR 列表
+func (c *Context) WithExcludes(excludes ...string) *Context {
 	c.excludes = excludes
 	return c
 }
@@ -104,29 +104,29 @@ func (c *Context) Context() context.Context {
 	return c.ctx
 }
 
-// SetThreads 设置线程数
-func (c *Context) SetThreads(threads int) *Context {
+// WithThreads 设置线程数
+func (c *Context) WithThreads(threads int) *Context {
 	if threads > 0 {
 		c.threads = threads
 	}
 	return c
 }
 
-// SetProxy 设置本次执行使用的代理（支持多级代理链）。
-// 例如 SetProxy("socks5://127.0.0.1:1080") 或 SetProxy("http://a:8080", "socks5://b:1080")。
+// WithProxy 设置本次执行使用的代理（支持多级代理链）。
+// 例如 WithProxy("socks5://127.0.0.1:1080") 或 WithProxy("http://a:8080", "socks5://b:1080")。
 // 传入空参数表示清除 Context 级代理，回退到 Config / Client 级配置。
-func (c *Context) SetProxy(proxies ...string) *Context {
+func (c *Context) WithProxy(proxies ...string) *Context {
 	c.proxy = proxies
 	return c
 }
 
-// SetOption 设置运行选项
-func (c *Context) SetOption(opt *GogoOption) *Context {
+// WithOption 设置运行选项
+func (c *Context) WithOption(opt *GogoOption) *Context {
 	c.opt = CloneGogoOption(opt)
 	return c
 }
 
-func (c *Context) SetStatsHandler(handler func(types.Stats)) *Context {
+func (c *Context) WithStatsHandler(handler func(types.Stats)) *Context {
 	c.statsHandler = handler
 	return c
 }
@@ -139,8 +139,8 @@ func (c *Context) emitStats(stats types.Stats) {
 	c.statsHandler(stats)
 }
 
-// SetVersionLevel 设置指纹识别级别
-func (c *Context) SetVersionLevel(level int) *Context {
+// WithVersionLevel 设置指纹识别级别
+func (c *Context) WithVersionLevel(level int) *Context {
 	if c.opt == nil {
 		c.opt = NewDefaultGogoOption()
 	}
@@ -148,8 +148,8 @@ func (c *Context) SetVersionLevel(level int) *Context {
 	return c
 }
 
-// SetExploit 设置漏洞检测模式
-func (c *Context) SetExploit(exploit string) *Context {
+// WithExploit 设置漏洞检测模式
+func (c *Context) WithExploit(exploit string) *Context {
 	if c.opt == nil {
 		c.opt = NewDefaultGogoOption()
 	}
@@ -157,8 +157,8 @@ func (c *Context) SetExploit(exploit string) *Context {
 	return c
 }
 
-// SetDelay 设置超时时间（秒）
-func (c *Context) SetDelay(delay int) *Context {
+// WithDelay 设置超时时间（秒）
+func (c *Context) WithDelay(delay int) *Context {
 	if c.opt == nil {
 		c.opt = NewDefaultGogoOption()
 	}
@@ -221,7 +221,7 @@ func (c *Config) WithCapacity(total int) *Config {
 	return c
 }
 
-// WithProxy 设置引擎级默认代理（支持多级代理链）。可被 Context.SetProxy 覆盖。
+// WithProxy 设置引擎级默认代理（支持多级代理链）。可被 Context.WithProxy 覆盖。
 func (c *Config) WithProxy(proxies ...string) *Config {
 	c.Proxy = proxies
 	return c

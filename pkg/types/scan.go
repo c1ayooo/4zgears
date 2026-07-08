@@ -49,9 +49,4 @@ const (
 	AppendSource     = parsers.AppendSource
 	AppendRuleSource = parsers.AppendRuleSource
 
-	ZombieModBrute     = parsers.ZombieModBrute
-	ZombieModUnauth    = parsers.ZombieModUnauth
-	ZombieModCheck     = parsers.ZombieModCheck
-	ZombieModSniper    = parsers.ZombieModSniper
-	ZombieModPitchfork = parsers.ZombieModPitchfork
 )

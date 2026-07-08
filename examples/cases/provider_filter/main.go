@@ -37,7 +37,7 @@ func main() {
 
 	// 1. Remote ExportFilter: server-side filtering before download
 	fmt.Println("=== Remote ExportFilter ===")
-	filter := types.NewExportFilter().
+	filter := cyberhub.NewExportFilter().
 		WithTags(splitCSV(*tags)...).
 		WithSources(splitCSV(*sources)...).
 		WithSeverities(splitCSV(*severity)...).
@@ -79,7 +79,7 @@ func main() {
 
 func testLocalFilter() {
 	// ExportFilter construction (dry-run, no server call)
-	filter := types.NewExportFilter().
+	filter := cyberhub.NewExportFilter().
 		WithTags("cms", "framework").
 		WithSources("github").
 		WithLimit(100).

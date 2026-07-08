@@ -1,7 +1,6 @@
 package types
 
 import (
-	fingersLib "github.com/chainreactors/fingers"
 	"github.com/chainreactors/fingers/alias"
 	"github.com/chainreactors/fingers/common"
 	fingersEngine "github.com/chainreactors/fingers/fingers"
@@ -50,17 +49,11 @@ const (
 // ====================
 
 type (
-	Finger             = fingersEngine.Finger
-	Fingers            = fingersEngine.Fingers
-	FingerMapper       = fingersEngine.FingerMapper
-	FingerRule         = fingersEngine.Rule
-	FingerRules        = fingersEngine.Rules
-	FingerRegexps      = fingersEngine.Regexps
-	FingerFavicons     = fingersEngine.Favicons
-	FingerContent      = fingersEngine.Content
-	FingerSender       = fingersEngine.Sender
-	FingerCallback     = fingersEngine.Callback
-	FingerRegexp       = fingersEngine.CompiledRegexp
-	FingersMatchEngine = fingersEngine.FingersEngine
-	FingersLibEngine   = fingersLib.Engine
+	Finger         = fingersEngine.Finger
+	Fingers        = fingersEngine.Fingers
+	FingerRule     = fingersEngine.Rule
+	FingerRules    = fingersEngine.Rules
+	FingerRegexps  = fingersEngine.Regexps
+	FingerSender   = fingersEngine.Sender
+	FingerCallback = fingersEngine.Callback
 )

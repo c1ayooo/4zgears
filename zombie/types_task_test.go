@@ -7,13 +7,13 @@ import (
 
 func TestContextSettersCloneAndClamp(t *testing.T) {
 	ctx := NewContext().
-		SetThreads(12).
-		SetTimeout(7).
-		SetTop(3).
-		SetFirstOnly(false).
-		SetNoUnauth(true)
+		WithThreads(12).
+		WithTimeout(7).
+		WithTop(3).
+		WithFirstOnly(false).
+		WithNoUnauth(true)
 
-	ctx.SetThreads(0).SetTimeout(0).SetTop(-1)
+	ctx.WithThreads(0).WithTimeout(0).WithTop(-1)
 	if ctx.opt.Threads != 12 || ctx.opt.Timeout != 7 || ctx.opt.Top != 3 {
 		t.Fatalf("invalid setter values should be ignored: threads=%d timeout=%d top=%d",
 			ctx.opt.Threads, ctx.opt.Timeout, ctx.opt.Top)
@@ -69,18 +69,18 @@ func TestConvertTargetsNormalizesService(t *testing.T) {
 	}
 }
 
-func TestSetOptionOverrides(t *testing.T) {
-	ctx := NewContext().SetThreads(50).SetTimeout(10)
+func TestWithOptionOverrides(t *testing.T) {
+	ctx := NewContext().WithThreads(50).WithTimeout(10)
 
 	if ctx.opt.Threads != 50 || ctx.opt.Timeout != 10 {
 		t.Fatalf("setter failed: threads=%d timeout=%d", ctx.opt.Threads, ctx.opt.Timeout)
 	}
 
 	custom := &Option{Threads: 200, Timeout: 30, Mod: "sniper", FirstOnly: false}
-	ctx.SetOption(custom)
+	ctx.WithOption(custom)
 
 	if ctx.opt.Threads != 200 || ctx.opt.Timeout != 30 || ctx.opt.Mod != "sniper" {
-		t.Fatalf("SetOption failed: threads=%d timeout=%d mod=%s",
+		t.Fatalf("WithOption failed: threads=%d timeout=%d mod=%s",
 			ctx.opt.Threads, ctx.opt.Timeout, ctx.opt.Mod)
 	}
 }

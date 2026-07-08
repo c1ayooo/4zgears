@@ -390,7 +390,7 @@ func TestEngine_StatsCallback(t *testing.T) {
 	eng := mustEngine(t, NewConfig().WithTemplatePaths(writeTempTemplate(t, tmplPrivateKey)))
 
 	var called int32
-	ctx := NewContext().SetStatsHandler(func(s types.Stats) {
+	ctx := NewContext().WithStatsHandler(func(s types.Stats) {
 		atomic.AddInt32(&called, 1)
 		if s.Engine != "proton" {
 			t.Errorf("expected engine=proton, got %s", s.Engine)

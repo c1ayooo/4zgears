@@ -52,7 +52,7 @@ func main() {
 	}
 
 	// 这次 check 使用专门的代理，不影响该引擎其它执行
-	ctx := spray.NewContext().SetProxy("socks5://special-proxy:1080")
+	ctx := spray.NewContext().WithProxy("socks5://special-proxy:1080")
 	results, err := sprayEngine.Check(ctx, []string{"https://target.example.com"})
 	if err != nil {
 		panic(err)

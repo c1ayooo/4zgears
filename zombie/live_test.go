@@ -15,7 +15,7 @@ func TestLiveBruteSSH(t *testing.T) {
 	defer cancel()
 
 	targets := []Target{{IP: "127.0.0.1", Port: "22", Service: "ssh"}}
-	zctx := NewContext().SetThreads(4).SetTimeout(3).SetNoUnauth(true).WithContext(ctx)
+	zctx := NewContext().WithThreads(4).WithTimeout(3).WithNoUnauth(true).WithContext(ctx)
 
 	ch, err := engine.BruteStream(zctx, targets, []string{"root"}, []string{"wrongpass1", "wrongpass2"})
 	if err != nil {
@@ -39,7 +39,7 @@ func TestLiveSniperSSH(t *testing.T) {
 	targets := []Target{
 		{IP: "127.0.0.1", Port: "22", Service: "ssh", Username: "root", Password: "wrongpass"},
 	}
-	zctx := NewContext().SetThreads(2).SetTimeout(3).WithContext(ctx)
+	zctx := NewContext().WithThreads(2).WithTimeout(3).WithContext(ctx)
 
 	results, err := engine.Sniper(zctx, targets)
 	if err != nil {
@@ -61,7 +61,7 @@ func TestLivePitchforkSSH(t *testing.T) {
 		{Username: "root", Password: "wrong1"},
 		{Username: "admin", Password: "wrong2"},
 	}
-	zctx := NewContext().SetThreads(2).SetTimeout(3).WithContext(ctx)
+	zctx := NewContext().WithThreads(2).WithTimeout(3).WithContext(ctx)
 
 	results, err := engine.Pitchfork(zctx, targets, auths)
 	if err != nil {
@@ -80,10 +80,10 @@ func TestLiveBruteWithStats(t *testing.T) {
 
 	var stats types.Stats
 	zctx := NewContext().
-		SetThreads(4).
-		SetTimeout(3).
-		SetNoUnauth(true).
-		SetStatsHandler(func(s types.Stats) { stats = s }).
+		WithThreads(4).
+		WithTimeout(3).
+		WithNoUnauth(true).
+		WithStatsHandler(func(s types.Stats) { stats = s }).
 		WithContext(ctx)
 
 	targets := []Target{{IP: "127.0.0.1", Port: "22", Service: "ssh"}}
