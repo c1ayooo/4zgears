@@ -20,13 +20,11 @@ func (r *ExecuteResult) TemplateResult(target string) *types.TemplateResult {
 		tr.Tags = tmpl.Info.Tags
 		tr.Classification = tmpl.Info.Classification
 	}
-	if data := r.Value(); data != nil {
-		if op := data.Result; op != nil {
-			tr.Events = op.Events
-			tr.Request = op.Request
-			tr.Response = op.Response
-			tr.PayloadValues = op.PayloadValues
-		}
+	if op := r.Value(); op != nil {
+		tr.Events = op.Events
+		tr.Request = op.Request
+		tr.Response = op.Response
+		tr.PayloadValues = op.PayloadValues
 	}
 	return tr
 }

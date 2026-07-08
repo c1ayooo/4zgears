@@ -58,16 +58,11 @@ func (c *Context) Context() context.Context {
 // Result 实现
 // ========================================
 
-// NeutronResult 聚合单次模板执行的完整结果
-type NeutronResult struct {
-	Result *types.OperatorResult
-	Events []*types.ResultEvent
-}
-
 // ExecuteResult POC 执行结果
 type ExecuteResult struct {
-	*types.TypedResult[*NeutronResult]
+	*types.TypedResult[*types.OperatorResult]
 	template *types.Template
+	events   []*types.ResultEvent
 }
 
 // Template 返回执行的模板
@@ -78,18 +73,18 @@ func (r *ExecuteResult) Template() *types.Template {
 	return r.template
 }
 
-// Result 返回执行结果
-func (r *ExecuteResult) Result() *NeutronResult {
+// Events 返回协议级事件详情
+func (r *ExecuteResult) Events() []*types.ResultEvent {
 	if r == nil {
 		return nil
 	}
-	return r.Value()
+	return r.events
 }
 
 // Matched 是否命中
 func (r *ExecuteResult) Matched() bool {
-	data := r.Result()
-	return data != nil && data.Result != nil && data.Result.Matched
+	op := r.Value()
+	return op != nil && op.Matched
 }
 
 // ========================================

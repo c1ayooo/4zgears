@@ -146,8 +146,9 @@ func (e *Engine) executeTemplates(ctx *Context, templates []*types.Template, tar
 				}
 				select {
 				case resultCh <- &ExecuteResult{
-					TypedResult: types.NewResult(false, err, &NeutronResult{Result: result, Events: events}),
+					TypedResult: types.NewResult(false, err, result),
 					template:    t,
+					events:      events,
 				}:
 				case <-ctx.Context().Done():
 					return
@@ -157,8 +158,9 @@ func (e *Engine) executeTemplates(ctx *Context, templates []*types.Template, tar
 
 			select {
 			case resultCh <- &ExecuteResult{
-				TypedResult: types.NewResult(true, nil, &NeutronResult{Result: result, Events: events}),
+				TypedResult: types.NewResult(true, nil, result),
 				template:    t,
+				events:      events,
 			}:
 			case <-ctx.Context().Done():
 				return

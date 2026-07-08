@@ -70,10 +70,10 @@ func TestExecuteTaskAndResultHelpers(t *testing.T) {
 	operatorResult := &types.OperatorResult{}
 	operatorResult.Matched = true
 	matched := &ExecuteResult{
-		TypedResult: types.NewResult(true, nil, &NeutronResult{Result: operatorResult}),
+		TypedResult: types.NewResult(true, nil, operatorResult),
 		template:    &types.Template{Id: "demo"},
 	}
-	if !matched.Success() || !matched.Matched() || matched.Template().Id != "demo" || matched.Data() != matched.Result() {
+	if !matched.Success() || !matched.Matched() || matched.Template().Id != "demo" {
 		t.Fatalf("unexpected matched result helpers: %+v", matched)
 	}
 }
