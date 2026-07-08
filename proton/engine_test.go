@@ -457,7 +457,7 @@ func TestEngine_ConfigFilter_IDs(t *testing.T) {
 	})
 
 	eng := mustEngine(t, NewConfig().WithTemplatePaths(tmplDir).WithIDs("password-extract"))
-	findings := eng.ScanData([]byte("PRIVATE KEY\npassword = hunter2\n"), "all.txt")
+	findings := eng.ScanData([]byte("PRIVATE KEY\npassword = test123\n"), "all.txt")
 	if len(findings) != 1 {
 		t.Fatalf("expected 1 finding, got %d", len(findings))
 	}
