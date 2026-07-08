@@ -67,10 +67,11 @@ func TestExecuteTaskAndResultHelpers(t *testing.T) {
 		t.Fatal("expected explicit empty templates to fail validation")
 	}
 
+	operatorResult := &types.OperatorResult{}
+	operatorResult.Matched = true
 	matched := &ExecuteResult{
-		success:  true,
-		template: &types.Template{Id: "demo"},
-		data:     &NeutronResult{Result: &types.OperatorResult{Matched: true}},
+		TypedResult: types.NewResult(true, nil, &NeutronResult{Result: operatorResult}),
+		template:    &types.Template{Id: "demo"},
 	}
 	if !matched.Success() || !matched.Matched() || matched.Template().Id != "demo" || matched.Data() != matched.Result() {
 		t.Fatalf("unexpected matched result helpers: %+v", matched)

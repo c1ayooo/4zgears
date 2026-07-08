@@ -20,7 +20,7 @@ func (r *ExecuteResult) VulnResult(target string) *types.VulnResult {
 		vr.Tags = tmpl.Info.Tags
 		vr.Classification = tmpl.Info.Classification
 	}
-	if data := r.data; data != nil {
+	if data := r.Value(); data != nil {
 		if op := data.Result; op != nil {
 			vr.Events = op.Events
 			vr.Request = op.Request

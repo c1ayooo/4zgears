@@ -8,7 +8,6 @@ import (
 
 	sdkhttpx "github.com/chainreactors/sdk/pkg/httpx"
 	"github.com/chainreactors/sdk/pkg/types"
-	"github.com/chainreactors/utils/httputils"
 )
 
 // ========================================
@@ -246,7 +245,7 @@ func NewMatchTask(data []byte) *MatchTask {
 
 // NewMatchTaskFromResponse 从 HTTP Response 创建任务
 func NewMatchTaskFromResponse(resp *http.Response) *MatchTask {
-	data := httputils.ReadRaw(resp)
+	data := types.ReadRaw(resp)
 	return &MatchTask{Data: data}
 }
 

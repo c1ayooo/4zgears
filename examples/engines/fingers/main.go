@@ -9,7 +9,7 @@ import (
 
 	"github.com/chainreactors/sdk/fingers"
 	"github.com/chainreactors/sdk/pkg/cyberhub"
-	"github.com/chainreactors/utils/httputils"
+	"github.com/chainreactors/sdk/pkg/types"
 )
 
 var (
@@ -59,7 +59,7 @@ func main() {
 	}
 	defer resp.Body.Close()
 
-	frameworks, err := lib.DetectContent(httputils.ReadRaw(resp))
+	frameworks, err := lib.DetectContent(types.ReadRaw(resp))
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error detecting fingerprints: %v\n", err)
 		os.Exit(1)

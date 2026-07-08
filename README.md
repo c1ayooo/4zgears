@@ -45,7 +45,7 @@ defer c.Close()
 
 // 获取引擎 — 依赖自动注入
 // GoGo 自动获得 Fingers + Neutron 引擎
-gogoEng, _ := c.Gogo()
+gogoEng, _ := gogo.FromClient(c)
 results, _ := gogoEng.Scan(gogo.NewContext().SetThreads(1000), "192.168.1.0/24", "80,443")
 
 // 关联查询 — 扫描结果直接查关联 POC
@@ -113,17 +113,17 @@ for _, t := range engine.Get() {
 // GoGo - 端口扫描（Provider 自动加载 Fingers 和 Neutron）
 gogoConfig := gogo.NewConfig().
     WithProvider(cyberhub.NewProvider("http://127.0.0.1:8080", "your_key"))
-gogoEngine := gogo.NewEngine(gogoConfig)
+gogoEngine, _ := gogo.NewEngine(gogoConfig)
 results, _ := gogoEngine.Scan(gogo.NewContext(), "192.168.1.0/24", "80,443")
 
 // Spray - HTTP 检测
-sprayEngine := spray.NewEngine(nil)
+sprayEngine, _ := spray.NewEngine(nil)
 results, _ := sprayEngine.Check(spray.NewContext(), []string{"http://example.com"})
 
 // Zombie - 弱口令检测
-zombieEngine := zombie.NewEngine(nil)
-task := zombie.NewWeakpassTask([]zombie.Target{{IP: "192.168.1.1", Port: "22", Service: "ssh"}})
-results, _ := zombieEngine.Weakpass(zombie.NewContext(), task)
+zombieEngine, _ := zombie.NewEngine(nil)
+targets := []zombie.Target{{IP: "192.168.1.1", Port: "22", Service: "ssh"}}
+results, _ := zombieEngine.Brute(zombie.NewContext(), targets, []string{"root"}, []string{"123456"})
 ```
 
 ## 架构设计
@@ -157,6 +157,7 @@ SDK 采用四组件架构，定义在 `pkg/types/types.go`：
 
 - 引擎懒加载，首次访问时创建
 - 依赖自动注入（GoGo ← Fingers + Neutron，Spray ← Fingers）
+- 扩展引擎通过 `client.Register` 反向注册，Client 不直接导入 L2 引擎包
 - Index 是可选的关联查询层，通过 `WithIndex` 开启
 
 ### 数据源
@@ -176,9 +177,9 @@ client.WithResourceProvider(rp)         // 共享资源加载器
 client.WithIndex(opts)                  // 开启关联索引（可选）
 client.WithFingersConfig(cfg)           // 覆盖 Fingers 配置
 client.WithNeutronConfig(cfg)           // 覆盖 Neutron 配置
-client.WithGogoConfig(cfg)              // 覆盖 GoGo 配置
-client.WithSprayConfig(cfg)             // 覆盖 Spray 配置
-client.WithZombieConfig(cfg)            // 覆盖 Zombie 配置
+gogo.WithClientConfig(cfg)              // 覆盖 GoGo 配置
+spray.WithClientConfig(cfg)             // 覆盖 Spray 配置
+zombie.WithClientConfig(cfg)            // 覆盖 Zombie 配置
 ```
 
 ### 引擎访问
@@ -186,9 +187,10 @@ client.WithZombieConfig(cfg)            // 覆盖 Zombie 配置
 ```go
 c.Fingers()  // *fingers.Engine
 c.Neutron()  // *neutron.Engine
-c.Gogo()     // *gogo.GogoEngine
-c.Spray()    // *spray.SprayEngine
-c.Zombie()   // *zombie.Engine
+gogo.FromClient(c)     // *gogo.Engine
+spray.FromClient(c)    // *spray.Engine
+zombie.FromClient(c)   // *zombie.Engine
+c.Engine("name")       // types.Engine，用于自定义注册引擎
 ```
 
 ### 关联查询
@@ -300,9 +302,9 @@ go build -o bin/association ./association
 - `client/` — 统一客户端（依赖注入、关联查询）
 - `fingers/` — 指纹识别引擎
 - `neutron/` — POC 扫描引擎
-- `gogo/` — 端口扫描引擎
-- `spray/` — HTTP 检测引擎
-- `zombie/` — 弱口令检测引擎
+- `gogo/` — 端口扫描引擎（独立 Go module，反向注册到 Client）
+- `spray/` — HTTP 检测引擎（独立 Go module，反向注册到 Client）
+- `zombie/` — 弱口令检测引擎（独立 Go module，反向注册到 Client）
 - `pkg/types/` — 核心接口（Engine / Provider / Context / Task / Result）
 - `pkg/cyberhub/` — CyberHub 远程数据源
 - `pkg/provider/` — 内置数据源（EmbedProvider / FileProvider / URLProvider）
@@ -330,8 +332,8 @@ go test ./...
 ### 添加新引擎
 
 1. 实现 `pkg/types` 中的 Engine / Context / Task / Result 接口
-2. 创建引擎包（engine.go / types.go / init.go）
-3. 在 `client/client.go` 中添加 ensure 方法和访问器
+2. 在引擎包中调用 `client.Register(name, factory)` 反向注册
+3. 提供 `WithClientConfig` / `FromClient` 这类类型安全的薄封装
 4. 在 `examples/` 中添加示例
 
 ## License

@@ -240,7 +240,7 @@ func newResult(success bool, err error, data *types.GOGOResult) types.Result {
 func (e *Engine) executeScan(ctx *Context, task *ScanTask) (<-chan types.Result, error) {
 	runCtx := ctx
 
-	workflow := &types.Workflow{
+	workflow := &Workflow{
 		IP:    task.IP,
 		Ports: task.Ports,
 	}
@@ -254,7 +254,7 @@ func (e *Engine) executeWorkflow(ctx *Context, task *WorkflowTask) (<-chan types
 
 // applyProxy 按 Context > Config 优先级解析代理，并把拨号器写入 opt 的实例级
 // 代理字段。Client 级代理在创建引擎时已下沉到 e.proxy。
-func (e *Engine) applyProxy(opt *types.GogoOption, ctxProxy []string) error {
+func (e *Engine) applyProxy(opt *GogoOption, ctxProxy []string) error {
 	proxies := types.ResolveProxy(ctxProxy, e.proxy)
 	if len(proxies) == 0 {
 		return nil
@@ -268,10 +268,10 @@ func (e *Engine) applyProxy(opt *types.GogoOption, ctxProxy []string) error {
 	return nil
 }
 
-func (e *Engine) workflowStream(ctx context.Context, workflow *types.Workflow, runCtx *Context) (<-chan types.Result, error) {
+func (e *Engine) workflowStream(ctx context.Context, workflow *Workflow, runCtx *Context) (<-chan types.Result, error) {
 	// 创建基础配置
 	if runCtx.opt == nil {
-		runCtx.opt = types.NewDefaultGogoOption()
+		runCtx.opt = NewDefaultGogoOption()
 	}
 	if err := e.applyProxy(runCtx.opt, runCtx.proxy); err != nil {
 		return nil, fmt.Errorf("apply proxy failed: %v", err)
@@ -475,7 +475,7 @@ func (e *Engine) ScanOne(ctx *Context, ip, port string) *types.GOGOResult {
 	}
 
 	if runCtx.opt == nil {
-		runCtx.opt = types.NewDefaultGogoOption()
+		runCtx.opt = NewDefaultGogoOption()
 	}
 	if err := e.applyProxy(runCtx.opt, runCtx.proxy); err != nil {
 		logs.Log.Warnf("apply proxy failed: %v", err)
@@ -534,7 +534,7 @@ func (e *Engine) ScanStream(ctx *Context, ip, ports string) (<-chan *types.GOGOR
 }
 
 // Workflow 工作流扫描（同步）
-func (e *Engine) Workflow(ctx *Context, workflow *types.Workflow) ([]*types.GOGOResult, error) {
+func (e *Engine) Workflow(ctx *Context, workflow *Workflow) ([]*types.GOGOResult, error) {
 	if err := e.Init(); err != nil {
 		return nil, err
 	}
@@ -556,7 +556,7 @@ func (e *Engine) Workflow(ctx *Context, workflow *types.Workflow) ([]*types.GOGO
 }
 
 // WorkflowStream 工作流扫描（流式）
-func (e *Engine) WorkflowStream(ctx *Context, workflow *types.Workflow) (<-chan *types.GOGOResult, error) {
+func (e *Engine) WorkflowStream(ctx *Context, workflow *Workflow) (<-chan *types.GOGOResult, error) {
 	if err := e.Init(); err != nil {
 		return nil, err
 	}

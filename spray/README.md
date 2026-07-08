@@ -62,9 +62,9 @@ engine := spray.NewEngine(nil)
 ### 自定义配置
 
 ```go
-import "github.com/chainreactors/sdk/pkg/types"
+import "github.com/chainreactors/sdk/spray"
 
-opt := types.NewDefaultSprayOption()
+opt := spray.NewDefaultOption()
 opt.Threads = 200
 opt.Timeout = 10
 opt.Method = "POST"
@@ -240,7 +240,7 @@ for _, result := range results {
 ### 自定义请求头和方法
 
 ```go
-opt := types.NewDefaultSprayOption()
+opt := spray.NewDefaultOption()
 opt.Method = "POST"
 opt.Headers = []string{
     "Authorization: Bearer your-token",
@@ -291,7 +291,7 @@ for _, host := range hosts {
 ### 使用过滤器
 
 ```go
-opt := types.NewDefaultSprayOption()
+opt := spray.NewDefaultOption()
 opt.Filter = "current.Status != 404"  // 过滤掉 404
 
 ctx := spray.NewContext().SetOption(opt)

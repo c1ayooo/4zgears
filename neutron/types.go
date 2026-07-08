@@ -66,37 +66,30 @@ type NeutronResult struct {
 
 // ExecuteResult POC 执行结果
 type ExecuteResult struct {
-	success  bool
-	err      error
+	*types.TypedResult[*NeutronResult]
 	template *types.Template
-	data     *NeutronResult
-}
-
-func (r *ExecuteResult) Success() bool {
-	return r.success
-}
-
-func (r *ExecuteResult) Error() error {
-	return r.err
-}
-
-func (r *ExecuteResult) Data() interface{} {
-	return r.data
 }
 
 // Template 返回执行的模板
 func (r *ExecuteResult) Template() *types.Template {
+	if r == nil {
+		return nil
+	}
 	return r.template
 }
 
 // Result 返回执行结果
 func (r *ExecuteResult) Result() *NeutronResult {
-	return r.data
+	if r == nil {
+		return nil
+	}
+	return r.Value()
 }
 
 // Matched 是否命中
 func (r *ExecuteResult) Matched() bool {
-	return r.data != nil && r.data.Result != nil && r.data.Result.Matched
+	data := r.Result()
+	return data != nil && data.Result != nil && data.Result.Matched
 }
 
 // ========================================

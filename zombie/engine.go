@@ -107,7 +107,7 @@ func (e *Engine) BruteStream(ctx *Context, targets []Target, users, passwords []
 		Targets:   targets,
 		Users:     users,
 		Passwords: passwords,
-		mod:       types.ZombieModeBomb,
+		mod:       ModeBomb,
 	}
 	return e.typedStream(ctx, task)
 }
@@ -121,7 +121,7 @@ func (e *Engine) PitchforkStream(ctx *Context, targets []Target, auths []Auth) (
 	task := &BruteTask{
 		Targets: targets,
 		Auths:   auths,
-		mod:     types.ZombieModePitchFork,
+		mod:     ModePitchFork,
 	}
 	return e.typedStream(ctx, task)
 }
@@ -134,7 +134,7 @@ func (e *Engine) Sniper(ctx *Context, targets []Target) ([]*types.ZombieResult, 
 func (e *Engine) SniperStream(ctx *Context, targets []Target) (<-chan *types.ZombieResult, error) {
 	task := &BruteTask{
 		Targets: targets,
-		mod:     types.ZombieModeSniper,
+		mod:     ModeSniper,
 	}
 	return e.typedStream(ctx, task)
 }
@@ -158,7 +158,7 @@ func (e *Engine) execute(ctx *Context, task *BruteTask) (<-chan types.Result, er
 		opt.Mod = task.mod
 	}
 	if opt.Mod == "" {
-		opt.Mod = types.ZombieModeBomb
+		opt.Mod = ModeBomb
 	}
 
 	// 解析代理：Context > Config。Client 级代理在 ensureZombie 时已下沉到 config。
@@ -214,6 +214,10 @@ func (e *Engine) execute(ctx *Context, task *BruteTask) (<-chan types.Result, er
 		<-done
 
 		stat := runner.Stat()
+		duration := time.Since(started)
+		if duration <= 0 {
+			duration = time.Nanosecond
+		}
 		ctx.emitStats(types.Stats{
 			Engine:   e.Name(),
 			Task:     task.Type(),
@@ -221,7 +225,7 @@ func (e *Engine) execute(ctx *Context, task *BruteTask) (<-chan types.Result, er
 			Tasks:    int64(stat.Total),
 			Requests: int64(stat.Total),
 			Results:  int64(stat.Success),
-			Duration: time.Since(started),
+			Duration: duration,
 		})
 	}()
 

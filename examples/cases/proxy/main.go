@@ -22,7 +22,7 @@ func main() {
 	defer c.Close()
 
 	// 不做任何额外配置时，三个引擎都会使用上面的全局代理。
-	gogoEngine, err := c.Gogo()
+	gogoEngine, err := gogo.FromClient(c)
 	if err != nil {
 		panic(err)
 	}
@@ -34,10 +34,10 @@ func main() {
 	// ============================================================
 	c2 := client.New(
 		client.WithProxy("socks5://127.0.0.1:1080"), // 全局默认
-		client.WithGogoConfig(
+		gogo.WithClientConfig(
 			gogo.NewConfig().WithProxy("http://10.0.0.1:8080"), // gogo 单独覆盖
 		),
-		client.WithZombieConfig(
+		zombie.WithClientConfig(
 			zombie.NewConfig().WithProxy("trojan://pass@example.com:443"),
 		),
 	)
@@ -46,7 +46,7 @@ func main() {
 	// ============================================================
 	// 3) Context 级别：单次任务细粒度覆盖（优先级最高）
 	// ============================================================
-	sprayEngine, err := c2.Spray()
+	sprayEngine, err := spray.FromClient(c2)
 	if err != nil {
 		panic(err)
 	}
@@ -71,7 +71,7 @@ func main() {
 	)
 	defer c3.Close()
 
-	zombieEngine, err := c3.Zombie()
+	zombieEngine, err := zombie.FromClient(c3)
 	if err != nil {
 		panic(err)
 	}

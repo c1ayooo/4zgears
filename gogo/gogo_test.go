@@ -34,7 +34,7 @@ func TestNewEngine(t *testing.T) {
 	}
 
 	// 测试使用自定义配置
-	opt := &types.GogoOption{
+	opt := &GogoOption{
 		VersionLevel: 2,
 		Exploit:      "auto",
 	}
@@ -135,7 +135,7 @@ func TestEngineConcurrentScanScenarios(t *testing.T) {
 					errs <- fmt.Errorf("Scan worker %d produced no open-port results", i)
 				}
 			default:
-				workflow := &types.Workflow{Name: "concurrent", IP: host, Ports: port}
+				workflow := &Workflow{Name: "concurrent", IP: host, Ports: port}
 				ch, err := engine.WorkflowStream(gogoCtx, workflow)
 				if err != nil {
 					errs <- err
@@ -188,7 +188,7 @@ func TestEngineConcurrentCancelledContexts(t *testing.T) {
 			if i%2 == 0 {
 				ch, err = engine.ScanStream(gogoCtx, host, port)
 			} else {
-				workflow := &types.Workflow{Name: "cancelled", IP: host, Ports: port}
+				workflow := &Workflow{Name: "cancelled", IP: host, Ports: port}
 				ch, err = engine.WorkflowStream(gogoCtx, workflow)
 			}
 			if err != nil {
@@ -257,7 +257,8 @@ func TestContext(t *testing.T) {
 	}
 
 	// 测试 WithTimeout
-	timeoutCtx, _ := context.WithTimeout(ctx.Context(), 5*time.Second)
+	timeoutCtx, timeoutCancel := context.WithTimeout(ctx.Context(), 5*time.Second)
+	defer timeoutCancel()
 	ctx2 := ctx.WithContext(timeoutCtx)
 	if ctx2 == nil {
 		t.Error("WithTimeout should not return nil")
@@ -276,7 +277,8 @@ func TestContext(t *testing.T) {
 
 	// 测试链式调用
 	baseCtx := NewContext().SetThreads(500).SetVersionLevel(3)
-	chainCtx, _ := context.WithTimeout(baseCtx.Context(), 10*time.Second)
+	chainCtx, chainCancel := context.WithTimeout(baseCtx.Context(), 10*time.Second)
+	defer chainCancel()
 	ctx4 := baseCtx.WithContext(chainCtx)
 	runCtx := ctx4
 	if runCtx.threads != 500 {
@@ -434,7 +436,7 @@ func TestScanTask(t *testing.T) {
 // TestWorkflowTask 测试 WorkflowTask
 func TestWorkflowTask(t *testing.T) {
 	// 测试有效任务
-	workflow := &types.Workflow{
+	workflow := &Workflow{
 		Name:  "test-workflow",
 		IP:    "127.0.0.1",
 		Ports: "top100",

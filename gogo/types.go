@@ -17,6 +17,32 @@ const (
 	ModSmartB     = gogopkg.SUPERSMARTB
 )
 
+type (
+	Workflow   = gogopkg.Workflow
+	GogoOption = gogopkg.RunnerOption
+)
+
+func NewDefaultGogoOption() *GogoOption {
+	return CloneGogoOption(gogopkg.DefaultRunnerOption)
+}
+
+func CloneGogoOption(opt *GogoOption) *GogoOption {
+	if opt == nil {
+		opt = gogopkg.DefaultRunnerOption
+	}
+	clone := *opt
+	if opt.ScanFilters != nil {
+		clone.ScanFilters = make([][]string, len(opt.ScanFilters))
+		for i, filter := range opt.ScanFilters {
+			clone.ScanFilters[i] = append([]string(nil), filter...)
+		}
+	}
+	if opt.ExcludeCIDRs != nil {
+		clone.ExcludeCIDRs = append(clone.ExcludeCIDRs[:0:0], opt.ExcludeCIDRs...)
+	}
+	return &clone
+}
+
 // ========================================
 // Context 实现
 // ========================================
@@ -27,7 +53,7 @@ type Context struct {
 	threads      int
 	mod          string
 	excludes     []string
-	opt          *types.GogoOption
+	opt          *GogoOption
 	statsHandler func(types.Stats)
 	proxy        []string // per-execution 代理覆盖（优先级高于 Config / Client）
 }
@@ -39,7 +65,7 @@ func NewContext() *Context {
 	return &Context{
 		ctx:     context.Background(),
 		threads: 1000,
-		opt:     types.NewDefaultGogoOption(),
+		opt:     NewDefaultGogoOption(),
 	}
 }
 
@@ -53,7 +79,7 @@ func (c *Context) WithContext(ctx context.Context) *Context {
 		threads:      c.threads,
 		mod:          c.mod,
 		excludes:     c.excludes,
-		opt:          types.CloneGogoOption(c.opt),
+		opt:          CloneGogoOption(c.opt),
 		statsHandler: c.statsHandler,
 		proxy:        c.proxy,
 	}
@@ -95,8 +121,8 @@ func (c *Context) SetProxy(proxies ...string) *Context {
 }
 
 // SetOption 设置运行选项
-func (c *Context) SetOption(opt *types.GogoOption) *Context {
-	c.opt = types.CloneGogoOption(opt)
+func (c *Context) SetOption(opt *GogoOption) *Context {
+	c.opt = CloneGogoOption(opt)
 	return c
 }
 
@@ -116,7 +142,7 @@ func (c *Context) emitStats(stats types.Stats) {
 // SetVersionLevel 设置指纹识别级别
 func (c *Context) SetVersionLevel(level int) *Context {
 	if c.opt == nil {
-		c.opt = types.NewDefaultGogoOption()
+		c.opt = NewDefaultGogoOption()
 	}
 	c.opt.VersionLevel = level
 	return c
@@ -125,7 +151,7 @@ func (c *Context) SetVersionLevel(level int) *Context {
 // SetExploit 设置漏洞检测模式
 func (c *Context) SetExploit(exploit string) *Context {
 	if c.opt == nil {
-		c.opt = types.NewDefaultGogoOption()
+		c.opt = NewDefaultGogoOption()
 	}
 	c.opt.Exploit = exploit
 	return c
@@ -134,7 +160,7 @@ func (c *Context) SetExploit(exploit string) *Context {
 // SetDelay 设置超时时间（秒）
 func (c *Context) SetDelay(delay int) *Context {
 	if c.opt == nil {
-		c.opt = types.NewDefaultGogoOption()
+		c.opt = NewDefaultGogoOption()
 	}
 	c.opt.Delay = delay
 	return c
@@ -232,11 +258,11 @@ func (t *ScanTask) Validate() error {
 
 // WorkflowTask 工作流任务
 type WorkflowTask struct {
-	Workflow *types.Workflow
+	Workflow *Workflow
 }
 
 // NewWorkflowTask 创建工作流任务
-func NewWorkflowTask(workflow *types.Workflow) *WorkflowTask {
+func NewWorkflowTask(workflow *Workflow) *WorkflowTask {
 	return &WorkflowTask{Workflow: workflow}
 }
 

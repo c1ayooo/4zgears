@@ -22,7 +22,6 @@ import (
 	"github.com/chainreactors/logs"
 	sdkhttpx "github.com/chainreactors/sdk/pkg/httpx"
 	"github.com/chainreactors/sdk/pkg/types"
-	"github.com/chainreactors/utils/httputils"
 	"gopkg.in/yaml.v3"
 )
 
@@ -455,7 +454,7 @@ func (e *Engine) MatchHTTP(resp *http.Response) (types.Frameworks, error) {
 	}
 
 	// 读取响应原始数据
-	data := httputils.ReadRaw(resp)
+	data := types.ReadRaw(resp)
 
 	// 调用底层引擎进行匹配
 	return e.engine.DetectContent(data)
@@ -495,7 +494,7 @@ func (e *Engine) ActiveMatch(baseURL string, level int, transport http.RoundTrip
 			}
 			defer resp.Body.Close()
 
-			return httputils.ReadRaw(resp), true
+			return types.ReadRaw(resp), true
 		}))
 
 		for _, finger := range fEngine.HTTPFingers {

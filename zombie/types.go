@@ -5,11 +5,34 @@ import (
 	"fmt"
 
 	"github.com/chainreactors/sdk/pkg/types"
+	zombiecore "github.com/chainreactors/zombie/core"
 )
+
+type (
+	Option = zombiecore.RunnerOption
+	Target = zombiecore.Target
+)
+
+var (
+	ModeBomb      = zombiecore.ModBomb
+	ModePitchFork = zombiecore.ModPitchFork
+	ModeSniper    = zombiecore.ModSniper
+)
+
+func NewDefaultOption() *Option {
+	return CloneOption(zombiecore.DefaultRunnerOption)
+}
+
+func CloneOption(opt *Option) *Option {
+	if opt == nil {
+		return NewDefaultOption()
+	}
+	return opt.Clone()
+}
 
 type Context struct {
 	ctx          context.Context
-	opt          *types.ZombieOption
+	opt          *Option
 	statsHandler func(types.Stats)
 	proxy        []string // per-execution 代理覆盖（优先级高于 Config / Client）
 }
@@ -19,7 +42,7 @@ var _ types.Context = (*Context)(nil)
 func NewContext() *Context {
 	return &Context{
 		ctx: context.Background(),
-		opt: types.NewDefaultZombieOption(),
+		opt: NewDefaultOption(),
 	}
 }
 
@@ -29,7 +52,7 @@ func (c *Context) WithContext(ctx context.Context) *Context {
 	}
 	return &Context{
 		ctx:          ctx,
-		opt:          types.CloneZombieOption(c.opt),
+		opt:          CloneOption(c.opt),
 		statsHandler: c.statsHandler,
 		proxy:        c.proxy,
 	}
@@ -50,8 +73,8 @@ func (c *Context) Context() context.Context {
 	return c.ctx
 }
 
-func (c *Context) SetOption(opt *types.ZombieOption) *Context {
-	c.opt = types.CloneZombieOption(opt)
+func (c *Context) SetOption(opt *Option) *Context {
+	c.opt = CloneOption(opt)
 	return c
 }
 
@@ -128,8 +151,6 @@ func (c *Config) WithProxy(proxies ...string) *Config {
 	c.Proxy = proxies
 	return c
 }
-
-type Target = types.ZombieTarget
 
 type Auth struct {
 	Username string

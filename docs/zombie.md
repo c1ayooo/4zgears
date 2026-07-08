@@ -85,13 +85,13 @@ ctx := zombie.NewContext().
     SetNoUnauth(false)      // 是否跳过未授权检测（默认 false）
 ```
 
-### 通过 ZombieOption 整体配置
+### 通过 zombie.Option 整体配置
 
 ```go
-opt := &types.ZombieOption{
+opt := &zombie.Option{
     Threads:   200,
     Timeout:   10,
-    Mod:       types.ZombieModeBomb,
+    Mod:       zombie.ModeBomb,
     FirstOnly: false,
     NoUnAuth:  true,
 }

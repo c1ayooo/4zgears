@@ -385,7 +385,8 @@ func TestContext(t *testing.T) {
 	}
 
 	// 测试 WithTimeout
-	timeoutCtx, _ := context.WithTimeout(ctx.Context(), 5*time.Second)
+	timeoutCtx, timeoutCancel := context.WithTimeout(ctx.Context(), 5*time.Second)
+	defer timeoutCancel()
 	ctx2 := ctx.WithContext(timeoutCtx)
 	if ctx2 == nil {
 		t.Error("WithTimeout should not return nil")
@@ -404,7 +405,8 @@ func TestContext(t *testing.T) {
 
 	// 测试链式调用
 	baseCtx := NewContext().SetThreads(300).SetTimeout(20)
-	chainCtx, _ := context.WithTimeout(baseCtx.Context(), 10*time.Second)
+	chainCtx, chainCancel := context.WithTimeout(baseCtx.Context(), 10*time.Second)
+	defer chainCancel()
 	ctx4 := baseCtx.WithContext(chainCtx)
 	runCtx := ctx4
 	if runCtx.opt.Threads != 300 {

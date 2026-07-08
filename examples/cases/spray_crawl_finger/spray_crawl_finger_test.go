@@ -62,7 +62,7 @@ func TestSprayCrawlAndDeepFinger(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	opt := types.NewDefaultSprayOption()
+	opt := spray.NewDefaultOption()
 	opt.Fuzzy = true
 	ctx := spray.NewContext().
 		SetOption(opt).

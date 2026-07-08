@@ -33,14 +33,14 @@ func main() {
     }
 
     // 端口扫描
-    gogoEngine, _ := c.Gogo()
+    gogoEngine, _ := gogo.FromClient(c)
     results, _ := gogoEngine.Scan(gogo.NewContext(), "127.0.0.1", "80,443")
     for _, r := range results {
         fmt.Printf("%s:%s open\n", r.Ip, r.Port)
     }
 
     // URL 检测
-    sprayEngine, _ := c.Spray()
+    sprayEngine, _ := spray.FromClient(c)
     sprayResults, _ := sprayEngine.Check(spray.NewContext(), []string{"http://example.com"})
     for _, r := range sprayResults {
         fmt.Printf("[%d] %s\n", r.Status, r.UrlString)
@@ -62,7 +62,7 @@ defer c.Close()
 // Fingers、Neutron 自动从 Provider 加载数据
 // GoGo 自动注入 Fingers + Neutron 引擎
 // Spray 自动注入 Fingers 引擎
-gogoEngine, _ := c.Gogo()
+gogoEngine, _ := gogo.FromClient(c)
 results, _ := gogoEngine.Scan(gogo.NewContext(), "192.168.1.0/24", "80,443")
 ```
 
@@ -85,8 +85,8 @@ c := client.New(client.WithProvider(provider))
 ```go
 c := client.New(
     client.WithProvider(provider),
-    client.WithGogoConfig(gogo.NewConfig().WithCapacity(5000)),
-    client.WithSprayConfig(spray.NewConfig().WithMatchDetail()),
+    gogo.WithClientConfig(gogo.NewConfig().WithCapacity(5000)),
+    spray.WithClientConfig(spray.NewConfig().WithMatchDetail()),
 )
 ```
 
@@ -101,7 +101,7 @@ GoGo  → 自动注入 Fingers + Neutron
 Spray → 自动注入 Fingers
 ```
 
-调用 `c.Gogo()` 时，如果 Fingers 和 Neutron 尚未创建，Client 会先自动创建它们。
+调用 `gogo.FromClient(c)` 时，如果 Fingers 和 Neutron 尚未创建，GoGo 注册工厂会先自动创建它们。
 
 ## 关联查询（可选）
 
@@ -120,7 +120,7 @@ for _, t := range result.Templates {
 }
 
 // 扫描结果直接关联
-gogoEng, _ := c.Gogo()
+gogoEng, _ := gogo.FromClient(c)
 resultCh, _ := gogoEng.ScanStream(gogo.NewContext(), "192.168.1.1", "80")
 for r := range resultCh {
     related, _ := c.LookupResult(r)

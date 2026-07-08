@@ -3,8 +3,6 @@ package zombie
 import (
 	"context"
 	"testing"
-
-	"github.com/chainreactors/sdk/pkg/types"
 )
 
 func TestContextSettersCloneAndClamp(t *testing.T) {
@@ -78,7 +76,7 @@ func TestSetOptionOverrides(t *testing.T) {
 		t.Fatalf("setter failed: threads=%d timeout=%d", ctx.opt.Threads, ctx.opt.Timeout)
 	}
 
-	custom := &types.ZombieOption{Threads: 200, Timeout: 30, Mod: "sniper", FirstOnly: false}
+	custom := &Option{Threads: 200, Timeout: 30, Mod: "sniper", FirstOnly: false}
 	ctx.SetOption(custom)
 
 	if ctx.opt.Threads != 200 || ctx.opt.Timeout != 30 || ctx.opt.Mod != "sniper" {

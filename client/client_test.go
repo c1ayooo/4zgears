@@ -4,7 +4,42 @@ import (
 	"testing"
 
 	"github.com/chainreactors/sdk/pkg/association"
+	"github.com/chainreactors/sdk/pkg/types"
 )
+
+type fakeEngine struct {
+	name   string
+	closed bool
+}
+
+func (e *fakeEngine) Name() string { return e.name }
+
+func (e *fakeEngine) Execute(ctx types.Context, task types.Task) (<-chan types.Result, error) {
+	ch := make(chan types.Result)
+	close(ch)
+	return ch, nil
+}
+
+func (e *fakeEngine) Close() error {
+	e.closed = true
+	return nil
+}
+
+func init() {
+	Register("fake", func(c *Client, raw any) (types.Engine, error) {
+		return &fakeEngine{name: "fake"}, nil
+	})
+	Register("fake-fingers", func(c *Client, raw any) (types.Engine, error) {
+		if _, err := c.Fingers(); err != nil {
+			return nil, err
+		}
+		return &fakeEngine{name: "fake-fingers"}, nil
+	})
+	Register("fake-config", func(c *Client, raw any) (types.Engine, error) {
+		name, _ := raw.(string)
+		return &fakeEngine{name: name}, nil
+	})
+}
 
 func TestNewWithoutOptions(t *testing.T) {
 	c := New()
@@ -31,22 +66,6 @@ func TestClientEnginesAreTypeSafeAndCached(t *testing.T) {
 		t.Fatal("expected Fingers() to return cached engine")
 	}
 
-	gogoEngine, err := c.Gogo()
-	if err != nil {
-		t.Fatalf("get gogo engine: %v", err)
-	}
-	if gogoEngine.Name() != "gogo" {
-		t.Fatalf("unexpected gogo engine name: %s", gogoEngine.Name())
-	}
-
-	sprayEngine, err := c.Spray()
-	if err != nil {
-		t.Fatalf("get spray engine: %v", err)
-	}
-	if sprayEngine.Name() != "spray" {
-		t.Fatalf("unexpected spray engine name: %s", sprayEngine.Name())
-	}
-
 	neutronEngine, err := c.Neutron()
 	if err != nil {
 		t.Fatalf("get neutron engine: %v", err)
@@ -55,16 +74,20 @@ func TestClientEnginesAreTypeSafeAndCached(t *testing.T) {
 		t.Fatalf("unexpected neutron engine name: %s", neutronEngine.Name())
 	}
 
-	zombieEngine, err := c.Zombie()
+	extension1, err := c.Engine("fake")
 	if err != nil {
-		t.Fatalf("get zombie engine: %v", err)
+		t.Fatalf("get fake engine: %v", err)
 	}
-	if zombieEngine.Name() != "zombie" {
-		t.Fatalf("unexpected zombie engine name: %s", zombieEngine.Name())
+	extension2, err := c.Engine("fake")
+	if err != nil {
+		t.Fatalf("get fake engine again: %v", err)
+	}
+	if extension1 != extension2 {
+		t.Fatal("expected Engine() to return cached extension engine")
 	}
 }
 
-func TestGogoResolvesDependencies(t *testing.T) {
+func TestRegisteredEngineResolvesDependencies(t *testing.T) {
 	c := New()
 	defer c.Close()
 
@@ -72,31 +95,9 @@ func TestGogoResolvesDependencies(t *testing.T) {
 		t.Fatal("engines should not be loaded before first access")
 	}
 
-	_, err := c.Gogo()
+	_, err := c.Engine("fake-fingers")
 	if err != nil {
-		t.Fatalf("get gogo engine: %v", err)
-	}
-
-	c.mu.Lock()
-	hasFinger := c.fingers.isLoaded()
-	hasNeutron := c.neutron.isLoaded()
-	c.mu.Unlock()
-
-	if !hasFinger {
-		t.Fatal("expected fingers engine to be created as gogo dependency")
-	}
-	if !hasNeutron {
-		t.Fatal("expected neutron engine to be created as gogo dependency")
-	}
-}
-
-func TestSprayResolvesFingersDependency(t *testing.T) {
-	c := New()
-	defer c.Close()
-
-	_, err := c.Spray()
-	if err != nil {
-		t.Fatalf("get spray engine: %v", err)
+		t.Fatalf("get fake-fingers engine: %v", err)
 	}
 
 	c.mu.Lock()
@@ -104,7 +105,7 @@ func TestSprayResolvesFingersDependency(t *testing.T) {
 	c.mu.Unlock()
 
 	if !hasFinger {
-		t.Fatal("expected fingers engine to be created as spray dependency")
+		t.Fatal("expected fingers engine to be created as registered engine dependency")
 	}
 }
 
@@ -112,6 +113,7 @@ func TestCloseResetsEngines(t *testing.T) {
 	c := New()
 
 	_, _ = c.Fingers()
+	_, _ = c.Engine("fake")
 	if err := c.Close(); err != nil {
 		t.Fatalf("close: %v", err)
 	}
@@ -122,6 +124,9 @@ func TestCloseResetsEngines(t *testing.T) {
 
 	if !isReset {
 		t.Fatal("expected engines to be reset after Close")
+	}
+	if len(c.engines) != 0 {
+		t.Fatal("expected extension engines to be reset after Close")
 	}
 }
 
@@ -175,7 +180,7 @@ func TestIndexCached(t *testing.T) {
 	}
 }
 
-func TestIndexAndGogoAreIndependent(t *testing.T) {
+func TestIndexAndRegisteredEnginesAreIndependent(t *testing.T) {
 	c := New(WithIndex(nil))
 	defer c.Close()
 
@@ -184,9 +189,9 @@ func TestIndexAndGogoAreIndependent(t *testing.T) {
 		t.Fatal("expected client index to be built")
 	}
 
-	_, err := c.Gogo()
+	_, err := c.Engine("fake")
 	if err != nil {
-		t.Fatalf("get gogo: %v", err)
+		t.Fatalf("get fake engine: %v", err)
 	}
 
 	idx2, _ := c.Index()
@@ -245,6 +250,23 @@ func TestLoadByName(t *testing.T) {
 
 	if !c.fingers.isLoaded() {
 		t.Fatal("fingers should be loaded after Load")
+	}
+}
+
+func TestLoadRegisteredEngineConfig(t *testing.T) {
+	c := New(WithEngineConfig("fake-config", "configured"))
+	defer c.Close()
+
+	if err := c.Load(); err != nil {
+		t.Fatalf("load configured engines: %v", err)
+	}
+
+	eng, err := c.Engine("fake-config")
+	if err != nil {
+		t.Fatalf("get configured engine: %v", err)
+	}
+	if eng.Name() != "configured" {
+		t.Fatalf("unexpected configured engine name: %s", eng.Name())
 	}
 }
 

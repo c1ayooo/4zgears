@@ -8,7 +8,6 @@ import (
 	"os"
 	"sort"
 
-	"github.com/chainreactors/sdk/pkg/types"
 	"github.com/chainreactors/sdk/spray"
 )
 
@@ -27,7 +26,7 @@ func main() {
 		os.Exit(1)
 	}
 
-	opt := types.NewDefaultSprayOption()
+	opt := spray.NewDefaultOption()
 	opt.Fuzzy = true
 	ctx := spray.NewContext().
 		SetOption(opt).

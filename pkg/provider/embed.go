@@ -6,7 +6,6 @@ import (
 	"github.com/chainreactors/fingers/alias"
 	fingersEngine "github.com/chainreactors/fingers/fingers"
 	"github.com/chainreactors/fingers/resources"
-	gogopkg "github.com/chainreactors/gogo/v2/pkg"
 	"github.com/chainreactors/sdk/pkg/types"
 	"gopkg.in/yaml.v3"
 )
@@ -47,17 +46,4 @@ func (p *EmbedProvider) Fingers(ctx context.Context) (types.Fingers, []*types.Al
 	}
 
 	return append(httpFingers, socketFingers...), aliases, nil
-}
-
-func (p *EmbedProvider) POCs(ctx context.Context) ([]*types.Template, error) {
-	data := gogopkg.LoadEmbeddedConfig("neutron")
-	if len(data) == 0 {
-		return nil, nil
-	}
-
-	var tpls []*types.Template
-	if err := yaml.Unmarshal(data, &tpls); err != nil {
-		return nil, err
-	}
-	return tpls, nil
 }
