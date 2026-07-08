@@ -2,31 +2,31 @@ package neutron
 
 import "github.com/chainreactors/sdk/pkg/types"
 
-// VulnResult builds a serializable VulnResult from the execution result.
-func (r *ExecuteResult) VulnResult(target string) *types.VulnResult {
+// TemplateResult builds a serializable TemplateResult from the execution result.
+func (r *ExecuteResult) TemplateResult(target string) *types.TemplateResult {
 	if r == nil {
 		return nil
 	}
-	vr := &types.VulnResult{
+	tr := &types.TemplateResult{
 		Target:  target,
 		Matched: r.Matched(),
 	}
 	if tmpl := r.template; tmpl != nil {
-		vr.TemplateID = tmpl.Id
-		vr.TemplateName = tmpl.Info.Name
-		vr.Severity = tmpl.Info.Severity
-		vr.Description = tmpl.Info.Description
-		vr.References = tmpl.Info.Reference
-		vr.Tags = tmpl.Info.Tags
-		vr.Classification = tmpl.Info.Classification
+		tr.TemplateID = tmpl.Id
+		tr.TemplateName = tmpl.Info.Name
+		tr.Severity = tmpl.Info.Severity
+		tr.Description = tmpl.Info.Description
+		tr.References = tmpl.Info.Reference
+		tr.Tags = tmpl.Info.Tags
+		tr.Classification = tmpl.Info.Classification
 	}
 	if data := r.Value(); data != nil {
 		if op := data.Result; op != nil {
-			vr.Events = op.Events
-			vr.Request = op.Request
-			vr.Response = op.Response
-			vr.PayloadValues = op.PayloadValues
+			tr.Events = op.Events
+			tr.Request = op.Request
+			tr.Response = op.Response
+			tr.PayloadValues = op.PayloadValues
 		}
 	}
-	return vr
+	return tr
 }

@@ -1,7 +1,7 @@
 package types
 
-// VulnResult is the JSON-serializable form of a neutron vulnerability finding.
-type VulnResult struct {
+// TemplateResult is the JSON-serializable form of a neutron template execution.
+type TemplateResult struct {
 	Target         string                 `json:"target"`
 	TemplateID     string                 `json:"template_id"`
 	TemplateName   string                 `json:"template_name,omitempty"`
