@@ -26,12 +26,38 @@ events := execResult.Events()         // []*ResultEvent
 tr := execResult.TemplateResult(target) // *TemplateResult
 ```
 
+**Context API 统一为 `WithX`**
+
+- 全部引擎的 Context setter 方法从 `SetX` 统一为 `WithX`（与 fingers 一致）
+- `fingers.Config.SetEnableEngines` → `WithEnableEngines`
+
+```go
+// 之前
+gogo.NewContext().SetThreads(500).SetProxy("socks5://...")
+spray.NewContext().SetTimeout(10).SetMod("path")
+
+// 现在
+gogo.NewContext().WithThreads(500).WithProxy("socks5://...")
+spray.NewContext().WithTimeout(10).WithMod("path")
+```
+
+**ExportFilter 迁移**
+
+- `types.ExportFilter` / `types.NewExportFilter()` → `cyberhub.ExportFilter` / `cyberhub.NewExportFilter()`
+- `types.ReviewStatus*` 常量 → `cyberhub.ReviewStatus*`
+
+**类型清理**
+
+- 移除 `types.ZombieMod*` 常量（与 `zombie.ModeBomb`/`ModePitchFork`/`ModeSniper` 重复）
+- 移除 fingers 内部类型别名：`FingerMapper`、`FingerFavicons`、`FingerContent`、`FingerRegexp`、`FingersMatchEngine`、`FingersLibEngine`
+- 保留扩展点：`FingerSender`、`FingerCallback`
+
 **L2 引擎模块隔离**
 
 - `gogo`、`spray`、`zombie` 各自拥有独立 `go.mod`，通过 `go get github.com/chainreactors/sdk/gogo` 单独引入
 - L2 引擎的 Option 类型从 `types` 包迁移到各自引擎包：
   - `types.NewDefaultGogoOption()` / `types.CloneGogoOption()` → `gogo.NewDefaultGogoOption()` / `gogo.CloneGogoOption()`
-  - `types.SprayOption` / `types.NewDefaultSprayOption()` / `types.CloneSprayOption()` → `spray` 包内部使用，外部通过 `Context.SetOption()` 配置
+  - `types.SprayOption` / `types.NewDefaultSprayOption()` / `types.CloneSprayOption()` → `spray` 包内部使用，外部通过 `Context.WithOption()` 配置
   - `types.NewDefaultZombieOption()` / `types.CloneZombieOption()` → `zombie.NewDefaultOption()` / `zombie.CloneOption()`
 - L2 引擎新增 `init()` 自注册 + `FromClient()` 访问器 + `WithClientConfig()` 配置注入
 
