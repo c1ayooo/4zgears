@@ -8,13 +8,17 @@
 package export
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
+	"io"
+	"net/http"
 	"strings"
 	"sync"
 	"sync/atomic"
 
 	"github.com/chainreactors/fingers/resources"
+	"github.com/chainreactors/neutron/protocols"
 	sdkfingers "github.com/chainreactors/sdk/fingers"
 	sdkneutron "github.com/chainreactors/sdk/neutron"
 	"github.com/chainreactors/sdk/pkg/cyberhub"
@@ -289,8 +293,62 @@ func NeutronLoadFromExport(jsonData []byte) int {
 	return h
 }
 
-// NeutronExecute runs all loaded POC templates against the target URL.
-// Returns JSON-encoded []POCResult.
+// ═══════════════════════════════════════════════════════════════════════════
+// Neutron — Shared result types
+// ═══════════════════════════════════════════════════════════════════════════
+
+// POCResult is the JSON-serializable output of a POC execution.
+type POCResult struct {
+	TemplateID string              `json:"template_id"`
+	Name       string              `json:"name"`
+	Severity   string              `json:"severity"`
+	Matched    bool                `json:"matched"`
+	Error      string              `json:"error,omitempty"`
+	Extracts   map[string][]string `json:"extracts,omitempty"`
+	Events     []map[string]string `json:"events,omitempty"`
+}
+
+func collectEvents(events []*types.ResultEvent) []map[string]string {
+	var out []map[string]string
+	for _, ev := range events {
+		if ev == nil {
+			continue
+		}
+		evMap := make(map[string]string)
+		if ev.MatcherName != "" {
+			evMap["matcher"] = ev.MatcherName
+		}
+		if ev.ExtractorName != "" {
+			evMap["extractor"] = ev.ExtractorName
+		}
+		if ev.Matched != "" {
+			evMap["matched"] = ev.Matched
+		}
+		if len(ev.ExtractedResults) > 0 {
+			evMap["extracted"] = strings.Join(ev.ExtractedResults, ", ")
+		}
+		if len(evMap) > 0 {
+			out = append(out, evMap)
+		}
+	}
+	return out
+}
+
+func marshalPOCResults(results []POCResult) string {
+	if results == nil {
+		results = []POCResult{}
+	}
+	out, _ := json.Marshal(results)
+	return string(out)
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// Neutron — Direct execution (neutron sends HTTP itself)
+// ═══════════════════════════════════════════════════════════════════════════
+
+// NeutronExecute runs all loaded POC templates against the target URL using
+// neutron's built-in HTTP client. For Burp integration use
+// NeutronExecuteWithSender instead.
 func NeutronExecute(handle int, targetURL string) string {
 	neutronEnginesMu.RLock()
 	nh, ok := neutronEngines[handle]
@@ -306,24 +364,13 @@ func NeutronExecute(handle int, targetURL string) string {
 		return fmt.Sprintf(`{"error":%q}`, err.Error())
 	}
 
-	type pocResult struct {
-		TemplateID string              `json:"template_id"`
-		Name       string              `json:"name"`
-		Severity   string              `json:"severity"`
-		Matched    bool                `json:"matched"`
-		Error      string              `json:"error,omitempty"`
-		Events     []map[string]string `json:"events,omitempty"`
-	}
-
-	var results []pocResult
+	var results []POCResult
 	for r := range resultCh {
 		er, ok := r.(*sdkneutron.ExecuteResult)
 		if !ok {
 			continue
 		}
-		pr := pocResult{
-			Matched: er.Matched(),
-		}
+		pr := POCResult{Matched: er.Matched()}
 		if er.Template() != nil {
 			pr.TemplateID = er.Template().Id
 			pr.Name = er.Template().Info.Name
@@ -332,35 +379,153 @@ func NeutronExecute(handle int, targetURL string) string {
 		if er.Error() != nil {
 			pr.Error = er.Error().Error()
 		}
-		for _, ev := range er.Events() {
-			if ev == nil {
+		pr.Events = collectEvents(er.Events())
+		results = append(results, pr)
+	}
+	return marshalPOCResults(results)
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// Neutron — Callback-based execution (Burp bridge)
+// ═══════════════════════════════════════════════════════════════════════════
+
+// SendRequest is the request payload passed to the FFI sender callback.
+type SendRequest struct {
+	Method  string            `json:"method"`
+	URL     string            `json:"url"`
+	Headers map[string]string `json:"headers,omitempty"`
+	Body    []byte            `json:"body,omitempty"`
+}
+
+// SendResponse is what the FFI sender callback returns.
+type SendResponse struct {
+	StatusCode int               `json:"status_code"`
+	Headers    map[string]string `json:"headers,omitempty"`
+	Body       []byte            `json:"body,omitempty"`
+	Error      string            `json:"error,omitempty"`
+}
+
+// SendFunc is the callback signature for external HTTP senders.
+// The CGo layer adapts C function pointers / JNA callbacks to this type.
+// neutron constructs the request; the caller (Burp) sends it and returns
+// the response. This lets both manual POC and auto-trigger share one path.
+type SendFunc func(req *SendRequest) *SendResponse
+
+// burpRoundTripper adapts a SendFunc into http.RoundTripper so neutron
+// templates send HTTP via the external callback (e.g. Burp's sendRequest).
+type burpRoundTripper struct {
+	send SendFunc
+}
+
+func (rt *burpRoundTripper) RoundTrip(req *http.Request) (*http.Response, error) {
+	sr := &SendRequest{
+		Method:  req.Method,
+		URL:     req.URL.String(),
+		Headers: make(map[string]string),
+	}
+	for k, vs := range req.Header {
+		if len(vs) > 0 {
+			sr.Headers[k] = vs[0]
+		}
+	}
+	if req.Body != nil {
+		body, err := io.ReadAll(req.Body)
+		req.Body.Close()
+		if err != nil {
+			return nil, fmt.Errorf("read request body: %w", err)
+		}
+		sr.Body = body
+	}
+
+	resp := rt.send(sr)
+	if resp == nil {
+		return nil, fmt.Errorf("sender returned nil response")
+	}
+	if resp.Error != "" {
+		return nil, fmt.Errorf("sender error: %s", resp.Error)
+	}
+
+	httpResp := &http.Response{
+		StatusCode:    resp.StatusCode,
+		Status:        fmt.Sprintf("%d %s", resp.StatusCode, http.StatusText(resp.StatusCode)),
+		Proto:         "HTTP/1.1",
+		ProtoMajor:    1,
+		ProtoMinor:    1,
+		Header:        make(http.Header),
+		Body:          io.NopCloser(bytes.NewReader(resp.Body)),
+		ContentLength: int64(len(resp.Body)),
+		Request:       req,
+	}
+	for k, v := range resp.Headers {
+		httpResp.Header.Set(k, v)
+	}
+	return httpResp, nil
+}
+
+// NeutronExecuteWithSender runs POC templates using an external HTTP sender.
+// This is the unified entry point for both:
+//   - Feature 1: manual POC execution (user right-click → "Run POC")
+//   - Feature 2: auto-trigger on fingerprint match (config-gated)
+//
+// neutron constructs each HTTP request, calls send() to let the host (Burp)
+// actually deliver it, then evaluates matchers/extractors on the response.
+func NeutronExecuteWithSender(handle int, targetURL string, send SendFunc) string {
+	neutronEnginesMu.RLock()
+	nh, ok := neutronEngines[handle]
+	neutronEnginesMu.RUnlock()
+	if !ok || nh == nil || nh.engine == nil {
+		return `{"error":"invalid handle"}`
+	}
+
+	rt := &burpRoundTripper{send: send}
+	templates := nh.engine.Get()
+	if len(templates) == 0 {
+		return "[]"
+	}
+
+	var results []POCResult
+	for _, tmpl := range templates {
+		if tmpl.Opsec && tmpl.Executor != nil &&
+			tmpl.Executor.Options() != nil &&
+			tmpl.Executor.Options().Options != nil &&
+			tmpl.Executor.Options().Options.Opsec {
+			continue
+		}
+
+		// Build ScanContext with the external transport injected, then
+		// collect events the same way ExecuteWithEvents does.
+		ctx := protocols.NewScanContext(targetURL, nil)
+		ctx.Set("http.transport", http.RoundTripper(rt))
+
+		result, err := tmpl.Executor.Execute(ctx)
+		events := ctx.GenerateResult()
+
+		if err != nil {
+			if err == types.OpsecError {
 				continue
 			}
-			evMap := make(map[string]string)
-			if ev.MatcherName != "" {
-				evMap["matcher"] = ev.MatcherName
-			}
-			if ev.ExtractorName != "" {
-				evMap["extractor"] = ev.ExtractorName
-			}
-			if ev.Matched != "" {
-				evMap["matched"] = ev.Matched
-			}
-			if len(ev.ExtractedResults) > 0 {
-				evMap["extracted"] = strings.Join(ev.ExtractedResults, ", ")
-			}
-			if len(evMap) > 0 {
-				pr.Events = append(pr.Events, evMap)
-			}
+			results = append(results, POCResult{
+				TemplateID: tmpl.Id,
+				Name:       tmpl.Info.Name,
+				Severity:   string(tmpl.Info.Severity),
+				Error:      err.Error(),
+			})
+			continue
+		}
+
+		pr := POCResult{
+			Matched:    result != nil && result.Matched,
+			TemplateID: tmpl.Id,
+			Name:       tmpl.Info.Name,
+			Severity:   string(tmpl.Info.Severity),
+		}
+		pr.Events = collectEvents(events)
+		if result != nil {
+			pr.Extracts = result.ExtractsByName()
 		}
 		results = append(results, pr)
 	}
-
-	if results == nil {
-		results = []pocResult{}
-	}
-	out, _ := json.Marshal(results)
-	return string(out)
+	return marshalPOCResults(results)
 }
 
 // NeutronCount returns the number of compiled templates.
