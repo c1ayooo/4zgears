@@ -26,8 +26,6 @@ jobs:
           go-version-file: go.mod
           cache: true
 
-      - name: Install libre2-dev
-        run: sudo apt-get update -qq && sudo apt-get install -y libre2-dev g++
 
       - name: Download modules
         run: go mod download
@@ -38,16 +36,16 @@ jobs:
           ! grep -E '=>|00010101000000|000000000000' modules.txt
 
       - name: Run tests (L1 root module)
-        run: go test -tags re2_cgo -timeout 20m ./...
+        run: go test -tags "re2_cgo re2_static" -timeout 20m ./...
 
       - name: Run tests (L2 gogo)
-        run: cd gogo && go test -tags re2_cgo -timeout 20m ./...
+        run: cd gogo && go test -tags "re2_cgo re2_static" -timeout 20m ./...
 
       - name: Run tests (L2 spray)
-        run: cd spray && go test -tags re2_cgo -timeout 20m ./...
+        run: cd spray && go test -tags "re2_cgo re2_static" -timeout 20m ./...
 
       - name: Run tests (L2 zombie)
-        run: cd zombie && go test -tags re2_cgo -timeout 20m ./...
+        run: cd zombie && go test -tags "re2_cgo re2_static" -timeout 20m ./...
 
   consumer-build:
     name: External consumer build
@@ -62,8 +60,6 @@ jobs:
           go-version-file: go.mod
           cache: true
 
-      - name: Install libre2-dev
-        run: sudo apt-get update -qq && sudo apt-get install -y libre2-dev g++
 
       - name: Build a clean consumer module
         shell: bash
@@ -91,4 +87,4 @@ jobs:
           go mod edit -replace=github.com/chainreactors/sdk/spray="$GITHUB_WORKSPACE/spray"
           go mod edit -replace=github.com/chainreactors/sdk/zombie="$GITHUB_WORKSPACE/zombie"
           go mod tidy
-          go build -tags re2_cgo .
+          go build -tags "re2_cgo re2_static" .

@@ -96,3 +96,5 @@ require (
 )
 
 replace github.com/chainreactors/sdk => ..
+
+replace github.com/wasilibs/go-re2 => github.com/chainreactors/go-re2 v1.11.1-0.20260716142648-7b4fcc466374

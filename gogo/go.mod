@@ -5,6 +5,7 @@ go 1.25.4
 require (
 	github.com/chainreactors/gogo/v2 v2.14.2-0.20260704194421-e5ce938d9b51
 	github.com/chainreactors/logs v0.0.0-20260624034259-9aaea4aa52cc
+	github.com/chainreactors/neutron v0.1.1-0.20260704194031-f57d0a560e32
 	github.com/chainreactors/sdk v0.0.0
 	github.com/chainreactors/utils v0.0.0-20260707181750-8aa6ca296863
 	github.com/panjf2000/ants/v2 v2.12.1
@@ -17,7 +18,6 @@ require (
 	github.com/antchfx/xmlquery v1.5.1 // indirect
 	github.com/antchfx/xpath v1.3.6 // indirect
 	github.com/chainreactors/fingers v1.2.2-0.20260704073236-3e22b6a528b9 // indirect
-	github.com/chainreactors/neutron v0.1.1-0.20260704194031-f57d0a560e32 // indirect
 	github.com/chainreactors/neutron/operators/full v0.1.1-0.20260704194031-f57d0a560e32 // indirect
 	github.com/chainreactors/proton v0.3.3-0.20260707162538-471f99ea6131 // indirect
 	github.com/chainreactors/proxyclient v1.1.1-0.20260529172347-2a80e08d5593 // indirect
@@ -60,3 +60,5 @@ require (
 )
 
 replace github.com/chainreactors/sdk => ..
+
+replace github.com/wasilibs/go-re2 => github.com/chainreactors/go-re2 v1.11.1-0.20260716142648-7b4fcc466374
