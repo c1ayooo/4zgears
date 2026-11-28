@@ -2,6 +2,8 @@
 
 规则引擎，是 [chainreactors/sdk](https://github.com/chainreactors/sdk) 的 fork，原名 `c1ayooo/sdk`。
 
+在 4zrcin 里它是扫描引擎：[cyber-harness](https://github.com/c1ayooo/cyber-harness) 用它建引擎，引擎与外壳两个仓的 `go.mod` 钉着它的某个提交。七个仓怎么分工见 [4zrcin 的仓库地图](https://github.com/c1ayooo/4zrcin#仓库地图)。
+
 ## 它是什么
 
 4zgears 是读规则、跑规则的代码，仓库里没有一条规则：
