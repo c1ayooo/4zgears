@@ -1,4 +1,67 @@
-# Chainreactors SDK
+# 4zgears
+
+规则引擎，是 [chainreactors/sdk](https://github.com/chainreactors/sdk) 的 fork，原名 `c1ayooo/sdk`。
+
+## 它是什么
+
+4zgears 是读规则、跑规则的代码，仓库里没有一条规则：
+
+- `fingers`：指纹匹配（HTTP / Socket）
+- `neutron`：POC 模板的编译与执行
+- `gogo`、`spray`、`zombie`：三个扫描器，各是独立的 Go module
+- `pkg/association`：关联索引；`pkg/cyberhub`：远程数据源客户端
+
+没有内嵌的指纹或 POC，也没有生成它们的步骤。`pkg/provider` 的 `EmbedProvider` 读的是依赖库 `chainreactors/fingers` 自己内嵌的那一份数据。
+
+## 和 c1ayooo/templates 的关系
+
+[c1ayooo/templates](https://github.com/c1ayooo/templates) 放规则，4zgears 放引擎。两个仓互不依赖：这里不导入 templates，templates 没有 `go.mod`，也不导入这里。它们只靠规则格式耦合，在 [cyber-harness](https://github.com/c1ayooo/cyber-harness) 里汇合。
+
+| | templates | 4zgears |
+| --- | --- | --- |
+| 放什么 | 规则：指纹、POC、字典，都是 YAML 数据 | 引擎：解析和执行规则的 Go 库 |
+| cyber-harness 怎么拿到它 | 子模块 `tools/templates`，跟踪维护分支 `4z/rules` | `go.mod` 里四行 `replace` |
+| 怎么进 `scan` | 编译期由 `tools/resources` 编成资源包，嵌进二进制 | `scan` 用它建引擎，再把资源包装进去 |
+
+规则进引擎有三条路：
+
+1. **内置规则**：编在 `scan` 里。改一条内置规则，要重跑生成、重编 `scan`、重新分发节点。
+2. **实例规则**：数据目录 `rules/` 下的指纹和 POC。节点上的积木 `exts/4zrules` 盯着这个目录，在没有扫描进行的时候调用这里的 `AddPocs`、`AddFingers`、`RemovePocs`、`RemoveFingers`，不重启就生效。
+3. **远程规则**：上游的 CyberHub 通道（这里的 `pkg/cyberhub`，引擎里的 `--cyberhub-url`）。只覆盖指纹和 neutron 模板，仓库里没有服务端实现。
+
+templates 决定查什么，4zgears 决定规则怎么读、怎么跑。规则里要出现新字段，得先在这里支持。
+
+## 在自己的模块里使用
+
+模块路径没有变，仍是 `github.com/chainreactors/sdk`，三个子模块是 `…/sdk/gogo`、`…/sdk/spray`、`…/sdk/zombie`。所以 `go get github.com/chainreactors/sdk` 拿到的是上游，不是这个 fork。要用这个 fork，在 `go.mod` 里加四行 `replace`：
+
+```go
+replace (
+	github.com/chainreactors/sdk        => github.com/c1ayooo/4zgears        <版本>
+	github.com/chainreactors/sdk/gogo   => github.com/c1ayooo/4zgears/gogo  <版本>
+	github.com/chainreactors/sdk/spray  => github.com/c1ayooo/4zgears/spray <版本>
+	github.com/chainreactors/sdk/zombie => github.com/c1ayooo/4zgears/zombie <版本>
+)
+```
+
+`<版本>` 写提交对应的伪版本号，用 `go list -m github.com/c1ayooo/4zgears@<提交号>` 查得到，例如 `v0.3.4-0.20261128085002-6d95d1bd74c1`。四行的版本保持一致。三个子模块的 `go.mod` 里写的 `replace github.com/chainreactors/sdk => ..` 在它们作为依赖时不生效，所以第一行必须由使用方自己带上。cyber-harness 和 [4zrcin](https://github.com/c1ayooo/4zrcin) 各自带了这四行。
+
+## 相对上游的增量
+
+- `neutron.Engine.RemovePocs`、`fingers.Engine.RemoveFingers`：把规则从运行中的引擎里拿掉。在分支 `feat/rules-hot-reload` 上，供 cyber-harness 的 `exts/4zrules` 做规则热更新。
+
+## 测试
+
+```bash
+go build ./...
+go test ./fingers/ ./neutron/
+```
+
+单独检出这个仓就能跑，依赖用的是上游版本的 chainreactors 库。cyber-harness 和 4zrcin 隔着各自的 `replace` 编译它，依赖换成 c1ayooo 的 fork；要确认钉住的那个提交在它们那里也对，在引擎仓里跑 `go test github.com/chainreactors/sdk/neutron github.com/chainreactors/sdk/fingers`。
+
+---
+
+> 以下继承自上游 [chainreactors/sdk](https://github.com/chainreactors/sdk)，讲的是库本身的用法；安装一节换成了上面的 `replace` 写法。
 
 统一的安全扫描工具 Go SDK，提供一致的接口设计。
 
@@ -18,9 +81,7 @@ Chainreactors SDK 为多个安全扫描工具提供统一接口：
 
 ## 安装
 
-```bash
-go get github.com/chainreactors/sdk
-```
+这个 fork 的模块路径仍是 `github.com/chainreactors/sdk`，直接 `go get` 拿到的是上游。要用这个仓库，按[在自己的模块里使用](#在自己的模块里使用)加 `replace`。
 
 ## 快速开始
 
@@ -342,6 +403,8 @@ MIT License
 
 ## 相关项目
 
+- [templates](https://github.com/c1ayooo/templates) - 规则仓：指纹、POC、字典
+- [cyber-harness](https://github.com/c1ayooo/cyber-harness) - 引擎仓，把规则和这个仓库装在一起
 - [Fingers](https://github.com/chainreactors/fingers) - 指纹识别库
 - [Neutron](https://github.com/chainreactors/neutron) - POC 框架
 - [GoGo](https://github.com/chainreactors/gogo) - 端口扫描器
