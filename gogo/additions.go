@@ -1,6 +1,10 @@
 package gogo
 
-import "fmt"
+import (
+	"fmt"
+
+	"github.com/chainreactors/gogo/v2/pkg"
+)
 
 // ReapplyFingers makes the scan path read the fingerprint implementation its
 // injected fingers engine holds now. Init records that implementation once, in
@@ -17,5 +21,25 @@ func (e *Engine) ReapplyFingers() error {
 	if !e.applyInjectedFingers() {
 		return fmt.Errorf("the injected fingers engine has no native implementation")
 	}
+	return nil
+}
+
+// ReapplyNeutron makes the exploit scan read the templates its injected neutron
+// engine holds now. Init copies those templates once into the gogo package
+// globals the exploit path selects from and walks (the template map and the
+// chain executor); adding, removing or rewriting a POC changes the sdk engine
+// in place, so a caller has to ask for this after every change — otherwise the
+// node keeps exploiting with the set it started with. An empty set is applied
+// as empty: a caller that removed everything must not leave the old templates
+// running.
+func (e *Engine) ReapplyNeutron() error {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if e.neutronEngine == nil {
+		return fmt.Errorf("no neutron engine is injected")
+	}
+	templates := e.neutronEngine.Get()
+	pkg.TemplateMap = buildTemplateMap(templates)
+	pkg.ChainExec = buildChainExecutor(templates)
 	return nil
 }
