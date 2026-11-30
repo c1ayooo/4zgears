@@ -3,6 +3,8 @@ module github.com/chainreactors/sdk/zombie
 go 1.25.4
 
 require (
+	github.com/chainreactors/fingers v1.2.2-0.20260704073236-3e22b6a528b9
+	github.com/chainreactors/neutron v0.1.1-0.20260704194031-f57d0a560e32
 	github.com/chainreactors/sdk v0.0.0
 	github.com/chainreactors/zombie v1.3.0
 )
@@ -17,9 +19,7 @@ require (
 	github.com/antchfx/xmlquery v1.5.1 // indirect
 	github.com/antchfx/xpath v1.3.6 // indirect
 	github.com/bradfitz/gomemcache v0.0.0-20260422231931-4d751bb6e37c // indirect
-	github.com/chainreactors/fingers v1.2.2-0.20260704073236-3e22b6a528b9 // indirect
 	github.com/chainreactors/logs v0.0.0-20260624034259-9aaea4aa52cc // indirect
-	github.com/chainreactors/neutron v0.1.1-0.20260704194031-f57d0a560e32 // indirect
 	github.com/chainreactors/neutron/operators/full v0.1.1-0.20260704194031-f57d0a560e32 // indirect
 	github.com/chainreactors/parsers v0.0.0-20260608085142-3d2c51baa8fe // indirect
 	github.com/chainreactors/proton v0.3.3-0.20260707162538-471f99ea6131 // indirect
@@ -103,3 +103,5 @@ require (
 )
 
 replace github.com/chainreactors/sdk => ..
+
+replace github.com/chainreactors/zombie => github.com/c1ayooo/zombie v1.3.1-0.20261130215011-343ff25c6085
