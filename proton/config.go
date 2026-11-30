@@ -130,6 +130,7 @@ func (c *Config) Load() ([]Rule, error) {
 		tmpls = append(tmpls, loaded...)
 	}
 
+	tmpls = mergeInstanceTemplates(tmpls, c.Categories, execOpts)
 	tmpls = filterTemplates(tmpls, c)
 
 	var rules []Rule
