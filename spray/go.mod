@@ -3,9 +3,10 @@ module github.com/chainreactors/sdk/spray
 go 1.25.4
 
 require (
+	github.com/chainreactors/fingers v1.2.2-0.20260704073236-3e22b6a528b9
 	github.com/chainreactors/logs v0.0.0-20260624034259-9aaea4aa52cc
 	github.com/chainreactors/sdk v0.0.0
-	github.com/chainreactors/spray v1.3.3-0.20260704194611-7ce7b850d447
+	github.com/chainreactors/spray v1.3.3-0.20261130191616-b8ea36afa34e
 )
 
 require (
@@ -19,7 +20,6 @@ require (
 	github.com/antchfx/xpath v1.3.6 // indirect
 	github.com/aymanbagabas/go-osc52/v2 v2.0.1 // indirect
 	github.com/chainreactors/files v0.0.0-20240716182835-7884ee1e77f0 // indirect
-	github.com/chainreactors/fingers v1.2.2-0.20260704073236-3e22b6a528b9 // indirect
 	github.com/chainreactors/neutron v0.1.1-0.20260704194031-f57d0a560e32 // indirect
 	github.com/chainreactors/neutron/operators/full v0.1.1-0.20260704194031-f57d0a560e32 // indirect
 	github.com/chainreactors/proton v0.3.3-0.20260707162538-471f99ea6131 // indirect
@@ -96,3 +96,5 @@ require (
 )
 
 replace github.com/chainreactors/sdk => ..
+
+replace github.com/chainreactors/spray => github.com/c1ayooo/spray v1.3.3-0.20261130191616-b8ea36afa34e
