@@ -7,7 +7,7 @@ require (
 	github.com/chainreactors/logs v0.0.0-20260624034259-9aaea4aa52cc
 	github.com/chainreactors/neutron v0.1.1-0.20260704194031-f57d0a560e32
 	github.com/chainreactors/sdk v0.0.0
-	github.com/chainreactors/spray v1.3.3-0.20261130210818-58340f39ee0b
+	github.com/chainreactors/spray v1.3.3-0.20261130221056-fb0d49ec545d
 )
 
 require (
@@ -97,4 +97,4 @@ require (
 
 replace github.com/chainreactors/sdk => ..
 
-replace github.com/chainreactors/spray => github.com/c1ayooo/spray v1.3.3-0.20261130210818-58340f39ee0b
+replace github.com/chainreactors/spray => github.com/c1ayooo/spray v1.3.3-0.20261130221056-fb0d49ec545d
