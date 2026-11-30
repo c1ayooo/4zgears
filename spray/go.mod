@@ -6,7 +6,7 @@ require (
 	github.com/chainreactors/fingers v1.2.2-0.20260704073236-3e22b6a528b9
 	github.com/chainreactors/logs v0.0.0-20260624034259-9aaea4aa52cc
 	github.com/chainreactors/sdk v0.0.0
-	github.com/chainreactors/spray v1.3.3-0.20261130191616-b8ea36afa34e
+	github.com/chainreactors/spray v1.3.3-0.20261130202907-523cc211cf14
 )
 
 require (
@@ -97,4 +97,4 @@ require (
 
 replace github.com/chainreactors/sdk => ..
 
-replace github.com/chainreactors/spray => github.com/c1ayooo/spray v1.3.3-0.20261130191616-b8ea36afa34e
+replace github.com/chainreactors/spray => github.com/c1ayooo/spray v1.3.3-0.20261130202907-523cc211cf14
