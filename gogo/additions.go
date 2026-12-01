@@ -43,3 +43,17 @@ func (e *Engine) ReapplyNeutron() error {
 	pkg.ChainExec = buildChainExecutor(templates)
 	return nil
 }
+
+// LoadExtractors loads the extract presets into the package globals the
+// --extract flag resolves preset names from. Init never does it (the sdk
+// installs a no-op resource loader), so without this a preset name is compiled
+// as a regular expression and the call extracts nothing. -P extract still
+// reloads them on demand.
+func (e *Engine) LoadExtractors() error {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if e.resourceProvider == nil {
+		return fmt.Errorf("no resource provider is installed")
+	}
+	return pkg.LoadExtractor()
+}
