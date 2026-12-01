@@ -167,3 +167,47 @@ func TestReapplyNeutronWithoutAnInjectedEngine(t *testing.T) {
 		t.Fatal("ReapplyNeutron reported success without an injected neutron engine")
 	}
 }
+
+// Removing every finger from the sdk engine and reloading applies an empty set
+// to the scan path: gogo must stop matching the name it matched before, just
+// as ReapplyNeutron stops selecting templates after the POC set is emptied.
+func TestReapplyFingersAppliesAnEmptiedSet(t *testing.T) {
+	fingersEngine, err := sdkfingers.NewEngine(sdkfingers.NewConfig().WithProvider(provider.NewEmbedProvider()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	engine, err := NewEngine(NewConfig().WithFingersEngine(fingersEngine))
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(t.TempDir(), "reapply.yaml")
+	if err := os.WriteFile(path, []byte(reapplyYAML), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := fingersEngine.AddFingersFile(path); err != nil {
+		t.Fatal(err)
+	}
+	if err := fingersEngine.Reload(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if err := engine.ReapplyFingers(); err != nil {
+		t.Fatalf("ReapplyFingers after the add: %v", err)
+	}
+	response := "HTTP/1.1 200 OK\r\nContent-Type: text/html\r\n\r\n<html><body>" + reapplyMarker + "</body></html>"
+	if frameworks, _ := gogopkg.FingerEngine.HTTPMatch([]byte(response), ""); frameworks[reapplyName] == nil {
+		t.Fatalf("the scan path does not match %s before the removal", reapplyName)
+	}
+
+	if err := fingersEngine.RemoveFingers(reapplyName); err != nil {
+		t.Fatal(err)
+	}
+	if err := fingersEngine.Reload(context.Background()); err != nil {
+		t.Fatalf("reload after the removal: %v", err)
+	}
+	if err := engine.ReapplyFingers(); err != nil {
+		t.Fatalf("ReapplyFingers after the removal: %v", err)
+	}
+	if frameworks, _ := gogopkg.FingerEngine.HTTPMatch([]byte(response), ""); frameworks[reapplyName] != nil {
+		t.Fatalf("the scan path still matches %s after the finger was removed", reapplyName)
+	}
+}

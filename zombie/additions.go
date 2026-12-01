@@ -1,6 +1,7 @@
 package zombie
 
 import (
+	"context"
 	"fmt"
 
 	fingersLib "github.com/chainreactors/fingers/fingers"
@@ -44,4 +45,22 @@ func (e *Engine) InstallLiveSources(fingers *sdkfingers.Engine, neutron *sdkneut
 		})
 	}
 	return nil
+}
+
+// ReloadRules reloads the library's rule globals (ports, keywords, rules,
+// templates and fingerprints) from the live sources installed by
+// InstallLiveSources, or from the resource provider when none is installed.
+// The rule brick calls this after handing a changed rule set to the sdk
+// engines; it is the typed entry point that replaces a direct call to the
+// library's loader. The load errors are returned unchanged.
+func (e *Engine) ReloadRules(ctx context.Context) error {
+	if e == nil {
+		return fmt.Errorf("nil zombie engine")
+	}
+	if ctx != nil {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+	}
+	return zombiepkg.Load()
 }

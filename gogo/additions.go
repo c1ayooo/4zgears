@@ -31,7 +31,9 @@ func (e *Engine) ReapplyFingers() error {
 // in place, so a caller has to ask for this after every change — otherwise the
 // node keeps exploiting with the set it started with. An empty set is applied
 // as empty: a caller that removed everything must not leave the old templates
-// running.
+// running. Both globals are built first and assigned together, so a reader
+// never sees the new template map next to the old executor; Init's
+// applyInjectedNeutron installs the same pair in the same order.
 func (e *Engine) ReapplyNeutron() error {
 	e.mu.Lock()
 	defer e.mu.Unlock()
@@ -39,8 +41,10 @@ func (e *Engine) ReapplyNeutron() error {
 		return fmt.Errorf("no neutron engine is injected")
 	}
 	templates := e.neutronEngine.Get()
-	pkg.TemplateMap = buildTemplateMap(templates)
-	pkg.ChainExec = buildChainExecutor(templates)
+	templateMap := buildTemplateMap(templates)
+	chainExec := buildChainExecutor(templates)
+	pkg.TemplateMap = templateMap
+	pkg.ChainExec = chainExec
 	return nil
 }
 

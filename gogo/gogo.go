@@ -183,8 +183,9 @@ func (e *Engine) applyInjectedNeutron() bool {
 		return false
 	}
 	templateMap := buildTemplateMap(templates)
+	chainExec := buildChainExecutor(templates)
 	pkg.TemplateMap = templateMap
-	pkg.ChainExec = buildChainExecutor(templates)
+	pkg.ChainExec = chainExec
 	templateCount := 0
 	for _, values := range templateMap {
 		templateCount += len(values)
