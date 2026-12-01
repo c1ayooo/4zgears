@@ -3,10 +3,11 @@ module github.com/chainreactors/sdk/gogo
 go 1.25.4
 
 require (
-	github.com/chainreactors/gogo/v2 v2.14.2-0.20260704194421-e5ce938d9b51
+	github.com/chainreactors/gogo/v2 v2.15.1-0.20261201010853-1d3236903308
 	github.com/chainreactors/logs v0.0.0-20260624034259-9aaea4aa52cc
+	github.com/chainreactors/neutron v0.1.1-0.20260714062907-716c6b167cb6
 	github.com/chainreactors/sdk v0.0.0
-	github.com/chainreactors/utils v0.0.0-20260707181750-8aa6ca296863
+	github.com/chainreactors/utils v0.0.0-20260711153742-f3d210a5fa9d
 	github.com/panjf2000/ants/v2 v2.12.1
 )
 
@@ -16,12 +17,11 @@ require (
 	github.com/antchfx/htmlquery v1.3.6 // indirect
 	github.com/antchfx/xmlquery v1.5.1 // indirect
 	github.com/antchfx/xpath v1.3.6 // indirect
-	github.com/chainreactors/fingers v1.2.2-0.20260704073236-3e22b6a528b9 // indirect
-	github.com/chainreactors/neutron v0.1.1-0.20260704194031-f57d0a560e32 // indirect
+	github.com/chainreactors/fingers v1.2.2-0.20260714063144-070758342f45 // indirect
 	github.com/chainreactors/neutron/operators/full v0.1.1-0.20260704194031-f57d0a560e32 // indirect
 	github.com/chainreactors/proton v0.3.3-0.20260707162538-471f99ea6131 // indirect
-	github.com/chainreactors/proxyclient v1.1.1-0.20260529172347-2a80e08d5593 // indirect
-	github.com/chainreactors/utils/parsers v0.0.2 // indirect
+	github.com/chainreactors/proxyclient v1.1.1-0.20260714062913-bce898a8f790 // indirect
+	github.com/chainreactors/utils/parsers v0.0.3 // indirect
 	github.com/chainreactors/words v0.0.0-20260520145736-270600e60fb4 // indirect
 	github.com/charlievieth/fastwalk v1.0.14 // indirect
 	github.com/dlclark/regexp2 v1.12.0 // indirect
@@ -60,3 +60,5 @@ require (
 )
 
 replace github.com/chainreactors/sdk => ..
+
+replace github.com/chainreactors/gogo/v2 => github.com/c1ayooo/gogo/v2 v2.15.1-0.20261201010853-1d3236903308

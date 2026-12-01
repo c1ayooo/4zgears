@@ -104,4 +104,4 @@ require (
 
 replace github.com/chainreactors/sdk => ..
 
-replace github.com/chainreactors/zombie => github.com/c1ayooo/zombie v1.3.1-0.20261130224702-61468c33c634
+replace github.com/chainreactors/zombie => github.com/c1ayooo/zombie v1.3.1-0.20261201010839-f693ef667653

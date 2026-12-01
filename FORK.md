@@ -110,22 +110,19 @@ not editing `origin/master`.
 | `neutron/additions.go` | `RemovePocs(ids ...string)` drops templates from the running set and the configuration without recompiling; an empty-but-non-nil set is kept so `AddPocs` does not reload everything (`6d95d1b`) | 36 added lines (over the 20-line budget; frozen with the mirror) | the rule brick removes or rewrites an instance POC by id | root `go test ./...` (`neutron`); the engine's `exts/4zrules` and `tools/scan/engine/hot_poc_test.go` drive it | same |
 | `README.md` | the fork's description of its place in 4zrcin and its relationship to templates | docs (no budget) | fork documentation | — | — |
 
-### Nested module pins (current state, pending re-pin)
+### Nested module pins
 
-`spray/go.mod` and `zombie/go.mod` currently point at the library forks'
-`4z/additions` heads from before the library review:
+The three nested modules pin the library forks' final `4z/additions` heads
+(the heads after the library review remediation, tickets 24/31/33):
 
-- spray → `fb0d49ec545d` (`v1.3.3-0.20261130221056-fb0d49ec545d`)
-- zombie → `61468c33c634` (`v1.3.1-0.20261130224702-61468c33c634`)
+- `spray/go.mod` → `github.com/c1ayooo/spray` `v1.3.3-0.20261201010828-4643f0fa8078` (commit `4643f0fa8078`)
+- `zombie/go.mod` → `github.com/c1ayooo/zombie` `v1.3.1-0.20261201010839-f693ef667653` (commit `f693ef667653`)
+- `gogo/go.mod` → `github.com/c1ayooo/gogo/v2` `v2.15.1-0.20261201010853-1d3236903308` (commit `1d3236903308`), with `replace github.com/chainreactors/gogo/v2 => github.com/c1ayooo/gogo/v2 <same>`
 
-Ticket 24 (library review remediation) pushed newer heads; before the final
-integration these two replaces must move to:
-
-- spray `4643f0fa8078b7a5f16e293e752d9f337f892405`
-- zombie `f693ef667653d7f11c80d0b10aeedf808f022a5b`
-
-Then re-run `spray/` and `zombie/` tests and bump the engine/shell pins. This
-ticket does not change the pins.
+Each nested module's own `go test ./...` runs against its pinned fork. The
+root module is `github.com/chainreactors/sdk`; its `chainreactors/proton`
+dependency stays at its current version (`v0.3.3-0.20260707162538-471f99ea6131`).
+The engine and the shell pin this repository at one commit per module.
 
 ### Fork-owned files
 
