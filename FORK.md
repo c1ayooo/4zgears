@@ -94,8 +94,8 @@ repositories.
 
 | File | Change | Reason | Test | Rollback |
 | --- | --- | --- | --- | --- |
-| `spray/go.mod`, `spray/go.sum` | require/replace `github.com/chainreactors/spray` → `github.com/c1ayooo/spray v1.3.3-0.20261130221056-fb0d49ec545d` (the fork's `4z/additions`) | the SDK wrapper has to build against the fork's instance layers | `cd spray && go test ./...` | restore the upstream module version and delete the replace lines |
-| `zombie/go.mod`, `zombie/go.sum` | require/replace `github.com/chainreactors/zombie` → `github.com/c1ayooo/zombie v1.3.1-0.20261130224702-61468c33c634` (the fork's `4z/additions`) | same | `cd zombie && go test ./...` | same |
+| `spray/go.mod`, `spray/go.sum` | require/replace `github.com/chainreactors/spray` → `github.com/c1ayooo/spray v1.3.3-0.20261201010828-4643f0fa8078` (the fork's `4z/additions`) | the SDK wrapper has to build against the fork's instance layers | `cd spray && go test ./...` | restore the upstream module version and delete the replace lines |
+| `zombie/go.mod`, `zombie/go.sum` | require/replace `github.com/chainreactors/zombie` → `github.com/c1ayooo/zombie v1.3.1-0.20261201010839-f693ef667653` (the fork's `4z/additions`) | same | `cd zombie && go test ./...` | same |
 
 ### Registered upstream files on the mirror branch (frozen, not in 4z/additions)
 
